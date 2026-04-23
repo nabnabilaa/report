@@ -1,0 +1,700 @@
+# 📚 LMS Nabila — Project Documentation
+
+> **Learning Management System** full-stack berbasis Laravel 12 + React (Vite) dengan fitur gamifikasi, video conference, sertifikasi, dan multi-bahasa.
+
+---
+
+## 1. Ringkasan Proyek
+
+| Item | Detail |
+|------|--------|
+| **Nama** | LMS Nabila |
+| **Tipe** | Monorepo (Backend + Frontend + Microservices) |
+| **Backend** | Laravel 12 (PHP 8.2) — REST API dengan Sanctum Auth |
+| **Frontend** | React 18 + Vite 4 + TailwindCSS 3 |
+| **Database** | MySQL (Aiven Cloud) |
+| **Meeting Server** | Fastify + Socket.IO + WebRTC (TypeScript) |
+| **Deployment** | Vercel (Backend Serverless PHP) + Vercel (Frontend SPA) |
+| **Bahasa** | Bilingual — Bahasa Indonesia (default) & English |
+
+---
+
+## 2. Arsitektur Sistem
+
+```mermaid
+graph TB
+    subgraph Client["🖥️ Client Layer"]
+        Browser["Browser / Mobile"]
+    end
+
+    subgraph Frontend["⚛️ Frontend — React SPA"]
+        Vite["Vite Dev Server"]
+        Router["React Router v6"]
+        Context["UserContext"]
+        RQ["TanStack React Query"]
+        i18n["i18next (ID/EN)"]
+        Pages["Pages & Components"]
+    end
+
+    subgraph Backend["🔧 Backend — Laravel 12"]
+        Sanctum["Sanctum Auth"]
+        Controllers["20 Controllers"]
+        Models["26 Eloquent Models"]
+        Services["Services Layer"]
+        Migrations["38 Migrations"]
+    end
+
+    subgraph Database["🗄️ Database"]
+        MySQL["MySQL (Aiven Cloud)"]
+    end
+
+    subgraph MeetingServer["📹 Meeting Server"]
+        Fastify["Fastify + Socket.IO"]
+        WebRTC["WebRTC Signaling"]
+        Puppeteer["Puppeteer Recorder"]
+    end
+
+    subgraph External["🌐 External Services"]
+        Xendit["Xendit Payment"]
+        Gemini["Gemini AI"]
+        Piston["Piston Code Exec"]
+    end
+
+    Browser --> Vite
+    Vite --> Router --> Pages
+    Pages --> Context
+    Pages --> RQ
+    RQ --> |"Axios HTTP"| Sanctum
+    Sanctum --> Controllers
+    Controllers --> Models
+    Controllers --> Services
+    Models --> MySQL
+    Services --> Gemini
+    Services --> Xendit
+    Controllers --> |"Proxy"| Piston
+    Browser --> |"Socket.IO"| Fastify
+    Fastify --> WebRTC
+    Fastify --> Puppeteer
+```
+
+---
+
+## 3. Struktur Direktori
+
+```
+lms-nabila/
+├── app/                          # Laravel Application
+│   ├── Console/                  # Artisan Commands
+│   ├── Http/Controllers/         # 20 API Controllers
+│   ├── Models/                   # 26 Eloquent Models
+│   ├── Notifications/            # Email & Push Notifications
+│   ├── Providers/                # Service Providers
+│   └── Services/                 # Business Logic
+│       ├── GeminiService.php     # AI Integration
+│       ├── NotificationService.php
+│       └── Payment/
+│           └── XenditService.php # Payment Gateway
+│
+├── config/                       # Laravel Config (12 files)
+├── database/
+│   ├── factories/
+│   ├── migrations/               # 38 Migration Files
+│   └── seeders/
+├── routes/
+│   ├── api.php                   # REST API Routes (187 lines)
+│   ├── web.php
+│   └── console.php
+│
+├── lms-frontend/                 # React SPA
+│   ├── src/
+│   │   ├── App.jsx               # Root Component + Routing
+│   │   ├── main.jsx              # Entry Point
+│   │   ├── components/
+│   │   │   ├── admin/            # Admin Components (9 files)
+│   │   │   ├── certificate/      # Certificate Components (3 files)
+│   │   │   ├── common/           # Shared Components
+│   │   │   ├── instructor/       # Instructor Components
+│   │   │   ├── layout/           # Navbar, AdminNavbar, PreviewLayout
+│   │   │   ├── search/           # SearchPalette
+│   │   │   └── ui/               # Badge, Card, Modal, Toast, etc (12 files)
+│   │   ├── contexts/
+│   │   │   └── UserContext.jsx   # Global Auth State
+│   │   ├── hooks/queries/        # React Query Hooks (5 files)
+│   │   ├── lib/                  # i18n, queryClient, transHelper
+│   │   ├── locales/              # en/ & id/ translations
+│   │   ├── pages/                # 20 Learner Pages
+│   │   │   ├── admin/            # 9 Admin Pages
+│   │   │   └── instructor/       # 2 Instructor Pages
+│   │   ├── services/             # 8 API Service Files
+│   │   ├── utils/                # achievementEngine.js
+│   │   └── meeting-clone/        # Embedded Meeting UI (Liveblocks)
+│   ├── server.js                 # Fastify proxy server
+│   ├── package.json
+│   └── vite.config.js
+│
+├── meeting-server/               # Standalone WebRTC Signaling
+│   ├── index.ts                  # Main server entry
+│   ├── socket.ts                 # Socket.IO event handlers
+│   ├── recorder.ts               # Puppeteer screen recorder
+│   ├── browserLauncher.ts        # Headless browser manager
+│   ├── types.ts                  # TypeScript type definitions
+│   └── package.json
+│
+├── nemesis/                      # Sub-project: Procurement Audit
+│   ├── backend/                  # Node.js API for data analysis
+│   ├── frontend/                 # Static HTML/CSS/JS dashboard
+│   └── README.md
+│
+├── Dockerfile                    # Docker deployment config
+├── vercel.json                   # Vercel serverless config
+├── serverless.php                # Laravel serverless adapter
+└── composer.json                 # PHP dependencies
+```
+
+---
+
+## 4. Database Schema (ERD)
+
+```mermaid
+erDiagram
+    USERS {
+        int id PK
+        string name
+        string email
+        string password
+        enum role "admin|instructor|learner"
+        enum status "active|suspended"
+        int xp_points
+        int level_id FK
+        string bio
+        string title
+        string avatar
+        string two_factor_secret
+    }
+
+    LEVELS {
+        int id PK
+        string name
+        int min_xp
+    }
+
+    COURSES {
+        int id PK
+        json title "translatable"
+        json description "translatable"
+        int instructor_id FK
+        string difficulty
+        float rating
+        int duration_minutes
+        bool is_active
+        bool is_premium
+        decimal price
+        string certificate_template
+        json certificate_config
+        string promoted_coupon_code
+    }
+
+    MODULES {
+        int id PK
+        int course_id FK
+        json title
+        int order
+    }
+
+    CONTENTS {
+        int id PK
+        int module_id FK
+        json title
+        string type "video|text|quiz|code"
+        json body
+        int order
+    }
+
+    COURSE_ENROLLMENTS {
+        int id PK
+        int user_id FK
+        int course_id FK
+        int progress_percent
+        enum status "active|completed"
+    }
+
+    USER_CONTENT_PROGRESS {
+        int id PK
+        int user_id FK
+        int content_id FK
+        bool completed
+        json quiz_answers
+        int score
+    }
+
+    CERTIFICATES {
+        int id PK
+        int student_id FK
+        int course_id FK
+        string credential_id
+        enum status "draft|published"
+        text feedback
+        int mentor_rating
+    }
+
+    COURSE_SESSIONS {
+        int id PK
+        int course_id FK
+        string title
+        datetime scheduled_at
+        string type "live|recorded"
+        string meeting_type
+        string meeting_code
+    }
+
+    ACHIEVEMENTS {
+        int id PK
+        json title
+        string criteria_type
+        string criteria_value
+        string icon
+        int xp_reward
+    }
+
+    USER_ACHIEVEMENTS {
+        int id PK
+        int user_id FK
+        int achievement_id FK
+        datetime unlocked_at
+    }
+
+    COUPONS {
+        int id PK
+        string code
+        string type
+        decimal discount
+        string qr_token
+        json eligible_user_ids
+    }
+
+    DAILY_MISSIONS {
+        int id PK
+        string title
+        string type
+        int target
+        int xp_reward
+        bool is_active
+    }
+
+    COURSE_DISCUSSIONS {
+        int id PK
+        int course_id FK
+        int user_id FK
+        string title
+        text body
+    }
+
+    RESOURCES {
+        int id PK
+        int course_id FK
+        string title
+        string file_url
+        string type
+    }
+
+    USERS ||--o{ COURSE_ENROLLMENTS : "enrolls"
+    USERS ||--o{ USER_CONTENT_PROGRESS : "tracks"
+    USERS ||--o{ USER_ACHIEVEMENTS : "earns"
+    USERS ||--o{ COURSE_DISCUSSIONS : "creates"
+    USERS }o--|| LEVELS : "belongs to"
+    COURSES ||--o{ MODULES : "contains"
+    COURSES ||--o{ COURSE_SESSIONS : "schedules"
+    COURSES ||--o{ COURSE_ENROLLMENTS : "has"
+    COURSES ||--o{ CERTIFICATES : "issues"
+    COURSES ||--o{ RESOURCES : "provides"
+    COURSES ||--o{ COURSE_DISCUSSIONS : "has"
+    MODULES ||--o{ CONTENTS : "contains"
+    CONTENTS ||--o{ USER_CONTENT_PROGRESS : "tracked by"
+    ACHIEVEMENTS ||--o{ USER_ACHIEVEMENTS : "granted to"
+```
+
+---
+
+## 5. Roles & Fitur per Peran
+
+### 5.1 Flow Autentikasi
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant FE as React Frontend
+    participant API as Laravel API
+    participant DB as MySQL
+
+    U->>FE: Login (email, password)
+    FE->>API: POST /api/auth/login
+    API->>DB: Validate credentials
+    alt 2FA Enabled
+        API-->>FE: { two_factor: true }
+        FE->>U: Show 2FA input
+        U->>FE: Enter OTP code
+        FE->>API: POST /api/auth/login (with OTP)
+    end
+    API-->>FE: { token: "bearer_token", user: {...} }
+    FE->>FE: Store token in localStorage
+    FE->>API: GET /api/auth/me (with Bearer token)
+    API-->>FE: User data + role
+    FE->>FE: Redirect based on role
+    Note over FE: admin → /admin
+    Note over FE: instructor → /instructor/dashboard
+    Note over FE: learner → /
+```
+
+### 5.2 Tabel Fitur per Role
+
+| Fitur | 👨‍🎓 Learner | 👨‍🏫 Instructor | 🛡️ Admin |
+|-------|:--------:|:-----------:|:-----:|
+| Dashboard | ✅ | ✅ | ✅ |
+| Lihat Courses | ✅ | ✅ | ✅ (CRUD) |
+| Enroll Course | ✅ | ❌ | ❌ |
+| Lesson Player | ✅ | Preview | Preview |
+| Quiz & Code Sandbox | ✅ | ❌ | Builder |
+| Leaderboard | ✅ | ❌ | ❌ |
+| Certificates | ✅ View | ❌ | ✅ Builder + Review |
+| Missions (Daily) | ✅ | ❌ | ✅ CRUD |
+| Coupons | ✅ Claim | ❌ | ✅ CRUD + QR |
+| Discussions | ✅ | ❌ | ❌ |
+| Sessions (Live) | ✅ | ❌ | ✅ CRUD |
+| Meeting Room | ✅ | ✅ | ✅ |
+| Notifications | ✅ | ✅ | ✅ Send |
+| Profile & Security | ✅ | ✅ | ✅ |
+| User Management | ❌ | ❌ | ✅ |
+| Curriculum Manager | ❌ | ✅ | ✅ |
+
+---
+
+## 6. API Endpoints
+
+### Auth & Security
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `POST` | `/api/auth/register` | Registrasi user baru |
+| `POST` | `/api/auth/login` | Login + 2FA support |
+| `GET` | `/api/auth/me` | 🔒 Get current user |
+| `POST` | `/api/auth/logout` | 🔒 Logout |
+| `POST` | `/api/auth/profile` | 🔒 Update profil |
+| `PUT` | `/api/user/password` | 🔒 Ganti password |
+| `POST` | `/api/user/two-factor-authentication` | 🔒 Enable 2FA |
+| `DELETE` | `/api/user/two-factor-authentication` | 🔒 Disable 2FA |
+| `GET` | `/api/user/sessions` | 🔒 Active sessions |
+
+### Courses & Content
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `GET` | `/api/courses` | List semua courses |
+| `GET` | `/api/courses/{id}` | Detail course |
+| `POST` | `/api/courses` | 🔒 Admin: Create course |
+| `PUT` | `/api/courses/{id}` | 🔒 Admin: Update course |
+| `DELETE` | `/api/courses/{id}` | 🔒 Admin: Delete course |
+| `POST` | `/api/courses/{id}/enroll` | 🔒 Enroll course |
+| `POST` | `/api/courses/{courseId}/modules` | 🔒 CRUD modules |
+| `POST` | `/api/modules/{moduleId}/contents` | 🔒 CRUD contents |
+| `PUT` | `/api/contents/{id}/quiz` | 🔒 Update quiz data |
+| `POST` | `/api/contents/{id}/complete` | 🔒 Mark complete |
+| `POST` | `/api/code/run` | 🔒 Run code (Piston proxy) |
+
+### Gamification & Missions
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `GET` | `/api/achievements` | 🔒 List achievements |
+| `GET` | `/api/daily-missions/my` | 🔒 Misi harian user |
+| `POST` | `/api/daily-missions/{id}/progress` | 🔒 Update progress misi |
+
+### Certificates & Coupons
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `GET` | `/api/certificates` | 🔒 Sertifikat user |
+| `POST` | `/api/certificates/generate-ai` | 🔒 AI-generated feedback |
+| `POST` | `/api/courses/{id}/certificates/publish` | 🔒 Publish certificates |
+| `GET` | `/api/coupons/check` | Validasi kode kupon |
+| `POST` | `/api/coupons/claim-qr` | 🔒 Klaim via QR |
+
+### Payment
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `POST` | `/api/payment/xendit/webhook` | Webhook callback Xendit |
+
+> 🔒 = Membutuhkan Bearer Token (Sanctum Auth)
+
+---
+
+## 7. Flow Utama Aplikasi
+
+### 7.1 Flow Enrollment & Belajar
+
+```mermaid
+flowchart TD
+    A["👨‍🎓 Learner Login"] --> B["Dashboard"]
+    B --> C["Browse Courses"]
+    C --> D{"Course Premium?"}
+    D -->|Free| E["Enroll Langsung"]
+    D -->|Premium| F["Input Coupon / Bayar via Xendit"]
+    F --> G{"Payment Valid?"}
+    G -->|Yes| E
+    G -->|No| C
+    E --> H["Masuk Course Detail"]
+    H --> I["Buka Module & Content"]
+    I --> J{"Tipe Content?"}
+    J -->|Video| K["Video Player"]
+    J -->|Text/Article| L["Rich Text Reader"]
+    J -->|Quiz| M["Interactive Quiz"]
+    J -->|Code| N["Code Sandbox (Piston)"]
+    K & L & M & N --> O["Mark Complete → +XP"]
+    O --> P["Progress Updated"]
+    P --> Q{"All Content Done?"}
+    Q -->|Yes| R["Course Completed ✅"]
+    R --> S["Achievement Scan"]
+    S --> T["Badge Unlocked 🏆"]
+    R --> U["Certificate Generated"]
+    Q -->|No| I
+```
+
+### 7.2 Flow Gamifikasi
+
+```mermaid
+flowchart LR
+    A["User Action"] --> B["Gain XP"]
+    B --> C["syncLevel()"]
+    C --> D{"Level Up?"}
+    D -->|Yes| E["🔔 Level Up Notification"]
+    D -->|No| F["Continue"]
+    B --> G["scanAchievements()"]
+    G --> H{"Badge Criteria Met?"}
+    H -->|Yes| I["🏆 Achievement Unlocked"]
+    H -->|No| F
+    
+    subgraph Missions["Daily Missions"]
+        J["Complete Lesson"] --> K["Update Mission Progress"]
+        K --> L{"Target Met?"}
+        L -->|Yes| M["Mission Reward +XP"]
+    end
+```
+
+---
+
+## 8. Technology Stack Detail
+
+### Backend
+| Library | Versi | Fungsi |
+|---------|-------|--------|
+| Laravel Framework | 12.x | Core PHP framework |
+| Laravel Sanctum | 4.2 | API token authentication |
+| pragmarx/google2fa | 9.0 | Two-Factor Authentication (TOTP) |
+| spatie/laravel-translatable | 6.11 | Multi-language model fields (ID/EN) |
+
+### Frontend
+| Library | Versi | Fungsi |
+|---------|-------|--------|
+| React | 18.2 | UI library |
+| Vite | 4.5 | Build tool & dev server |
+| TailwindCSS | 3.3 | Utility-first CSS |
+| React Router | 6.20 | Client-side routing |
+| TanStack React Query | 5.x | Server state management & caching |
+| Axios | 1.6 | HTTP client |
+| i18next | 25.x | Internationalization (ID/EN) |
+| Lucide React | 0.294 | Icon library |
+| React Quill | 2.0 | Rich text editor |
+| Socket.IO Client | 4.8 | Real-time WebSocket |
+| Liveblocks | 3.13 | Real-time collaboration (whiteboard) |
+| @react-pdf/renderer | 4.3 | PDF certificate generation |
+| xlsx | 0.18 | Excel import/export |
+| survey-react-ui | 2.5 | Survey/quiz forms |
+| react-qr-code | 2.0 | QR code generation |
+| react-easy-crop | 5.5 | Image cropping (avatar) |
+| emoji-picker-react | 4.18 | Emoji picker (chat) |
+
+### Meeting Server
+| Library | Versi | Fungsi |
+|---------|-------|--------|
+| Fastify | 4.26 | HTTP server |
+| Socket.IO | 4.7 | Real-time WebSocket |
+| Puppeteer | 22.0 | Headless browser (recording) |
+| TypeScript | 5.3 | Type safety |
+
+### External Services
+| Service | Fungsi |
+|---------|--------|
+| **Xendit** | Payment gateway (premium courses) |
+| **Gemini AI** | AI-powered certificate feedback |
+| **Piston API** | Remote code execution sandbox |
+| **Aiven Cloud** | Managed MySQL database |
+| **Liveblocks** | Real-time collaborative whiteboard |
+
+---
+
+## 9. Meeting Server — Arsitektur WebRTC
+
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant S as Meeting Server
+    participant P as Participant
+
+    H->>S: create-room (name, userId)
+    S-->>H: roomId
+    H->>S: join-room (roomId, userId, "host")
+    P->>S: check-host-status (roomId)
+    S-->>P: hasHost: true
+    P->>S: join-room (roomId, userId, "participant")
+    S-->>H: user-connected (participantId)
+    S-->>P: existing-participants [host]
+
+    Note over H,P: WebRTC Peer Connection
+    H->>S: offer (SDP, toUserId)
+    S-->>P: offer (SDP, fromUserId)
+    P->>S: answer (SDP, toUserId)
+    S-->>H: answer (SDP, fromUserId)
+    H->>S: ice-candidate
+    S-->>P: ice-candidate
+
+    Note over H,P: In-Meeting Features
+    P->>S: toggle-hand (true)
+    S-->>H: hand-update (userId, true)
+    P->>S: send-reaction ("👏")
+    S-->>H: reaction-received
+    H->>S: start-timer (300)
+    S-->>P: timer-update
+    H->>S: toggle-whiteboard (true)
+    S-->>P: whiteboard-updated
+```
+
+**Fitur Meeting Room:**
+- 🎥 Video/Audio streaming via WebRTC
+- 💬 Real-time chat dengan reply & edit
+- ✋ Hand raising
+- 😀 Emoji reactions
+- ⏱️ Meeting timer (start/pause/resume)
+- 🎯 Spotlight mode (pin participant)
+- 📋 Whiteboard (Liveblocks)
+- 🔴 Screen recording (Puppeteer)
+- 🔇 Host controls (mute/ban participant)
+- 🚪 Breakout rooms
+
+---
+
+## 10. Sub-Project: Nemesis
+
+> **Nemesis** adalah interface investigasi publik dari "Operation Diponegoro" oleh Abil Sudarman School of AI.
+
+| Item | Detail |
+|------|--------|
+| **Tujuan** | Analisis anomali data pengadaan pemerintah (SIRUP) |
+| **Backend** | Node.js + SQLite |
+| **Frontend** | Static HTML/CSS/JS |
+| **Data Source** | SIRUP dataset (dianalisis GPT-5.4) |
+| **Live URL** | https://assai.id/nemesis |
+
+---
+
+## 11. Deployment Architecture
+
+```mermaid
+flowchart TB
+    subgraph Vercel_BE["Vercel — Backend"]
+        SL["serverless.php"]
+        LP["Laravel PHP Runtime"]
+        SL --> LP
+    end
+
+    subgraph Vercel_FE["Vercel — Frontend"]
+        VB["Vite Build (SPA)"]
+    end
+
+    subgraph Aiven["Aiven Cloud"]
+        DB["MySQL Database"]
+    end
+
+    subgraph Docker["Docker (Alternative)"]
+        DF["Dockerfile"]
+        PA["php artisan serve :10000"]
+    end
+
+    User["🌐 User"] --> Vercel_FE
+    Vercel_FE --> |"API calls"| Vercel_BE
+    Vercel_BE --> Aiven
+    User -.-> Docker
+    Docker --> Aiven
+```
+
+**Deployment Notes:**
+- Backend di-deploy sebagai **Vercel Serverless PHP** menggunakan `vercel-php@0.6.2`
+- Frontend di-deploy sebagai **Vercel Static SPA**
+- Database menggunakan **Aiven Cloud MySQL** (managed, port 28668, SSL)
+- Docker tersedia sebagai alternatif deployment (expose port 10000)
+- Environment production: `SESSION_DRIVER=cookie`, `CACHE_STORE=array`, `QUEUE_CONNECTION=sync`
+
+---
+
+## 12. Cara Menjalankan (Development)
+
+### Backend (Laravel)
+```bash
+# Install PHP dependencies
+composer install
+
+# Setup environment
+cp .env.example .env
+php artisan key:generate
+
+# Run migrations
+php artisan migrate
+
+# Start server
+php artisan serve
+# Backend akan berjalan di http://localhost:8000
+```
+
+### Frontend (React)
+```bash
+cd lms-frontend
+
+# Install dependencies
+npm install
+
+# Setup environment
+cp .env.example .env.local
+# Edit VITE_API_URL=http://localhost:8000/api
+
+# Start dev server
+npm run dev
+# Frontend akan berjalan di http://localhost:5173
+```
+
+### Meeting Server
+```bash
+cd meeting-server
+
+# Install dependencies
+npm install
+
+# Start server
+npm run dev
+# Meeting server akan berjalan di port yang dikonfigurasi
+```
+
+---
+
+## 13. Ringkasan Statistik Proyek
+
+| Metrik | Jumlah |
+|--------|--------|
+| **Controllers** | 20 |
+| **Eloquent Models** | 26 |
+| **Database Migrations** | 38 |
+| **Frontend Pages** | 31 (20 learner + 9 admin + 2 instructor) |
+| **React Components** | 40+ |
+| **API Service Files** | 8 |
+| **React Query Hooks** | 5 |
+| **UI Components** | 12 |
+| **API Endpoints** | 70+ |
+| **Supported Languages** | 2 (ID, EN) |
+| **User Roles** | 3 (Admin, Instructor, Learner) |
+
+---
+
+> 📝 *Dokumentasi ini di-generate secara otomatis berdasarkan analisis source code pada 22 April 2026.*

@@ -1,0 +1,528 @@
+# 📘 Dokumentasi Project: Maxy Learning Platform
+
+> **Nama Project**: `quiz-maxy` (Consolidated Platform)
+> **Framework**: Next.js 16 (App Router) + React 19 + TypeScript
+> **Styling**: Tailwind CSS v4 + Custom Design System
+> **Package Manager**: pnpm
+
+---
+
+## 1. Overview Project
+
+**Maxy Learning Platform** adalah sebuah **platform pembelajaran interaktif terpadu (consolidated)** yang menggabungkan **6 modul kursus edukasi** ke dalam satu aplikasi Next.js. Platform ini dirancang agar semua materi dapat diakses dari satu dashboard tanpa berpindah aplikasi.
+
+### Tujuan Utama
+- Memberikan pengalaman belajar **seamless** dan **interaktif**
+- Menggabungkan teori dengan praktik langsung (quiz, builder, workshop)
+- UI/UX modern, responsif, dan engaging
+
+---
+
+## 2. Tech Stack
+
+| Kategori | Teknologi | Versi |
+|---|---|---|
+| **Bahasa** | TypeScript + JavaScript | TS 5+ |
+| **Framework** | Next.js (App Router) | 16.1.1 |
+| **UI Library** | React | 19.2.3 |
+| **Styling** | Tailwind CSS | v4.0.0 |
+| **Animasi** | Framer Motion | 12.26.2 |
+| **Ikon** | Lucide React | 0.562.0 |
+| **Markdown** | react-markdown + rehype-highlight | 10.1.0 |
+| **Code Highlight** | react-syntax-highlighter + highlight.js | 16.1.0 |
+| **Konfetti** | canvas-confetti | 1.9.4 |
+| **Font** | Plus Jakarta Sans + JetBrains Mono | Google Fonts |
+| **Package Manager** | pnpm | - |
+
+---
+
+## 3. Arsitektur Sistem
+
+```mermaid
+graph TB
+    subgraph "Maxy Learning Platform"
+        DASH["🏠 Dashboard<br/>(app/page.tsx)"]
+
+        DASH --> BL["📦 Backend Laravel<br/>/backend-laravel"]
+        DASH --> EH["🛡️ Ethical Hacking<br/>/ethical-hacking"]
+        DASH --> FE["💻 Frontend Dev<br/>/frontend"]
+        DASH --> GM["🔀 Git Master<br/>/git-master"]
+        DASH --> UML["📐 UML Mastery<br/>/uml-mastery"]
+        DASH --> UIUX["🎨 UI/UX Mastery<br/>/ui-ux-mastery"]
+    end
+
+    subgraph "Shared Layer"
+        DS["🎨 Design System<br/>(globals.css)"]
+        TW["Tailwind Config"]
+        LAYOUT["Root Layout<br/>(layout.tsx)"]
+    end
+
+    LAYOUT --> DASH
+    DS --> LAYOUT
+    TW --> DS
+```
+
+### Routing Diagram (Next.js App Router)
+
+```mermaid
+graph LR
+    ROOT["/"] --> BL["/backend-laravel"]
+    ROOT --> EH["/ethical-hacking"]
+    ROOT --> FE["/frontend"]
+    ROOT --> GM["/git-master"]
+    ROOT --> UML["/uml-mastery"]
+    ROOT --> UIUX["/ui-ux-mastery"]
+
+    BL --> BL_LEARN["/learn"]
+    BL --> BL_QUIZ["/quiz"]
+    BL --> BL_BUILD["/builder"]
+    BL --> BL_DEMO["/demo"]
+    BL_LEARN --> BL_LEARN_ID["/learn/[id]"]
+
+    EH --> EH_MOD["/modules/[id]"]
+```
+
+---
+
+## 4. Struktur Folder Detail
+
+```
+quiz-maxy/
+├── app/                          # Next.js App Router (semua halaman)
+│   ├── layout.tsx                # Root Layout (font, metadata)
+│   ├── page.tsx                  # Dashboard utama (6 course cards)
+│   ├── globals.css               # Unified Design System
+│   ├── components/               # Shared components (kosong)
+│   │
+│   ├── backend-laravel/          # Modul 1: Backend Laravel
+│   │   ├── page.tsx              # Landing page modul
+│   │   ├── layout.tsx            # Sub-layout
+│   │   ├── components/           # Navigation.tsx
+│   │   ├── data/                 # materials.ts, problems.ts, quizzes.ts
+│   │   ├── lib/                  # utils.ts
+│   │   ├── learn/                # Structured Learning
+│   │   │   ├── page.tsx          # Daftar materi
+│   │   │   ├── layout.tsx        # Layout learn
+│   │   │   └── [id]/page.tsx     # Detail materi per ID
+│   │   ├── quiz/page.tsx         # Quiz 20 soal
+│   │   ├── builder/page.tsx      # Backend builder simulator
+│   │   └── demo/page.tsx         # Live demo hands-on
+│   │
+│   ├── ethical-hacking/          # Modul 2: Ethical Hacking
+│   │   ├── page.tsx              # Dashboard (13 modul + tools library)
+│   │   ├── layout.tsx            # Dark theme layout
+│   │   ├── components/           # CyberShield, Navbar, NetworkBackground, etc.
+│   │   └── modules/[id]/page.tsx # Detail materi per modul (1-13)
+│   │
+│   ├── frontend/                 # Modul 3: Frontend Development
+│   │   ├── page.tsx              # State machine (intro→quiz→workshop→builder)
+│   │   ├── components/
+│   │   │   ├── features/         # IntroMode, QuizMode, WorkshopMode, BuilderMode
+│   │   │   └── visuals/          # SlideVisuals.tsx (21K+ lines)
+│   │   ├── hooks/useGame.ts      # Game state management
+│   │   └── lib/                  # data (slides, questions, workshops, templates)
+│   │
+│   ├── git-master/               # Modul 4: Git Mastery
+│   │   ├── page.tsx              # Tab navigation (materi/game/quiz)
+│   │   ├── components/           # GameCard, MateriView, VisualFlow, Modals, etc.
+│   │   ├── data/levels.ts        # 10K level data
+│   │   ├── hooks/useGameEngine.ts# Game engine hook
+│   │   └── types/index.ts        # TypeScript types
+│   │
+│   ├── uml-mastery/              # Modul 5: UML Mastery
+│   │   ├── page.tsx              # Multi-screen (materi→quiz→case-study→builder)
+│   │   ├── components/
+│   │   │   ├── LearningScreen.tsx
+│   │   │   ├── QuizScreen.tsx
+│   │   │   ├── KnowledgeScreen.tsx
+│   │   │   ├── VisualMenuScreen.tsx
+│   │   │   └── VisualBuilder/    # DiagramCanvas + index (drag-and-drop)
+│   │   └── data/                 # learning.ts, quiz.ts, uml.ts, visual.ts
+│   │
+│   └── ui-ux-mastery/            # Modul 6: UI/UX Mastery
+│       ├── page.tsx              # Phase navigation (material/quiz/fixer)
+│       ├── components/
+│       │   ├── FondasiSection.tsx # Materi fondasi UI/UX
+│       │   ├── VisualQuiz.tsx    # Quiz visual interaktif
+│       │   ├── FixerStudio.tsx   # Studio perbaikan desain
+│       │   ├── VisualRenderer.tsx
+│       │   ├── quiz-visuals/     # 21 komponen quiz visual
+│       │   └── visuals/          # 20 komponen demo visual
+│       ├── data/                 # fixers.ts, modules.ts, quizzes.ts
+│       └── types/index.ts
+│
+├── public/                       # Static assets
+│   ├── logo-maxy.png
+│   ├── backend-laravel/          # Assets per modul
+│   ├── ethical-hacking/
+│   ├── belajaruiux/
+│   ├── git-master/
+│   └── uml-mastery/
+│
+├── tailwind.config.ts            # Konfigurasi Tailwind + brand colors
+├── tsconfig.json                 # Path aliases (@backend, @git, dll)
+├── next.config.ts                # Next.js config (unoptimized images)
+├── package.json                  # Dependencies
+└── pnpm-lock.yaml                # Lock file
+```
+
+---
+
+## 5. Path Aliases (tsconfig.json)
+
+Project ini menggunakan path aliases untuk mempermudah import antar modul:
+
+| Alias | Target Path | Kegunaan |
+|---|---|---|
+| `@/*` | `./*` | Root project |
+| `@backend/*` | `./app/backend-laravel/*` | Modul Backend Laravel |
+| `@belajar/*` | `./app/ui-ux-mastery/*` | Modul UI/UX Mastery |
+| `@hacking/*` | `./app/ethical-hacking/*` | Modul Ethical Hacking |
+| `@frontend/*` | `./app/frontend/*` | Modul Frontend Dev |
+| `@git/*` | `./app/git-master/*` | Modul Git Master |
+| `@uml/*` | `./app/uml-mastery/*` | Modul UML Mastery |
+
+---
+
+## 6. Design System
+
+### Brand Colors
+
+```
+Primary:       #F5A623 (Maxy Gold)
+Primary Hover: #E09000
+Primary Light: #FFF8EB
+Accent:        #3B82F6 (Blue)
+Success:       #10B981
+Warning:       #F59E0B
+Danger:        #EF4444
+Background:    #F8FAFC
+Card:          #FFFFFF
+Text:          #1E293B
+Text Light:    #64748B
+```
+
+### Komponen Shared (globals.css)
+- **`.maxy-nav`** — Sticky navbar dengan backdrop blur
+- **`.maxy-card`** — Card dengan border, shadow, dan hover effect
+- **`.maxy-btn-primary`** — Tombol gradient gold dengan shadow
+- **`.gradient-text`** — Teks dengan gradient brand color
+- **Animasi**: `shake`, `fade-in`, `slide-up`, `slide-down`, `pop-in`, `float`, `pulse-glow`, `blink`
+
+### Font System
+- **Sans**: Plus Jakarta Sans (body text)
+- **Mono**: JetBrains Mono (code blocks)
+
+---
+
+## 7. Penjelasan Detail Setiap Modul
+
+### 7.1 🏠 Dashboard (Root Page)
+
+**File**: `app/page.tsx`
+
+Halaman utama yang menampilkan 6 kartu kursus dalam grid responsif. Setiap kartu memiliki:
+- Ikon dari Lucide React
+- Nama kursus & deskripsi
+- Badge kategori
+- Link navigasi ke sub-modul
+
+**Hero Section**: Gradient gold dengan glassmorphism, menampilkan badge "6 Courses Available".
+
+---
+
+### 7.2 📦 Backend Laravel
+
+**Route**: `/backend-laravel`
+
+```mermaid
+graph TD
+    LAND["Landing Page<br/>(4 fitur cards)"] --> LEARN["Structured Learning<br/>Deep dive MVC, Eloquent, API"]
+    LAND --> QUIZ["Test Your Knowledge<br/>20 curated questions"]
+    LAND --> BUILD["Backend Builder<br/>Simulated coding tasks"]
+    LAND --> DEMO["Live Demo<br/>Hands-on Laravel project"]
+    LEARN --> DETAIL["Learn Detail [id]<br/>Materi per topik"]
+```
+
+**Fitur Utama**:
+| Fitur | Deskripsi | File |
+|---|---|---|
+| **Structured Learning** | Modul belajar bertahap tentang MVC, Eloquent, API Resources | `learn/page.tsx` + `learn/[id]/page.tsx` |
+| **Quiz** | 20 soal pilihan ganda dengan skor | `quiz/page.tsx` |
+| **Backend Builder** | Simulator coding task dunia nyata | `builder/page.tsx` |
+| **Live Demo** | Panduan langkah demi langkah membuat project Laravel | `demo/page.tsx` |
+
+**Data Layer**: `data/materials.ts` (15KB materi), `data/quizzes.ts` (8KB soal), `data/problems.ts` (14KB problem set)
+
+---
+
+### 7.3 🛡️ Ethical Hacking
+
+**Route**: `/ethical-hacking`
+
+```mermaid
+graph TD
+    DASH["Dashboard<br/>(Dark Theme)"] --> M1["Module 1: Intro"]
+    DASH --> M2["Module 2: Pentest Methodology"]
+    DASH --> M3["Module 3: Reconnaissance"]
+    DASH --> M4["Module 4: Scanning"]
+    DASH --> M5["Module 5: Exploitation"]
+    DASH --> M6["Module 6: OSI Fundamentals"]
+    DASH --> M7["Module 7: Injection Attacks"]
+    DASH --> MORE["...sampai Module 13"]
+    DASH --> TOOLS["Tools Library<br/>(13 tools: Nmap, Burp, dll)"]
+
+    M1 --> DET["Module Detail Page<br/>/modules/[id]"]
+    M2 --> DET
+    M3 --> DET
+```
+
+**Fitur Utama**:
+- **13 Modul Lengkap** — Dari intro hingga Red vs Blue Team
+- **Dark Theme** — Menggunakan warna `dark-bg (#0f172a)`, `dark-card (#1e293b)`
+- **Tools Library** — 13 tools keamanan (Nmap, Wireshark, Burp Suite, dll) dengan filter Web/CLI
+- **Terminal Simulation** — Simulasi perintah hacking dalam UI terminal
+- **Komponen Visual**: `NetworkBackground` (animasi jaringan), `CyberShield` (animasi shield), `Typewriter` (efek ketik)
+
+**Konten Per Modul** (dalam `modules/[id]/page.tsx` — 97KB!):
+
+| ID | Topik | Konten Khusus |
+|---|---|---|
+| 1 | Ethical Hacking 101 | Key terms, hat classifications, career paths |
+| 2 | Pentest Methodology | 7 stages PTES, terminal simulation |
+| 3 | Reconnaissance | Passive vs Active recon, OSINT tools |
+| 4 | Scanning & Enumeration | Nmap cheatsheet, enumeration table |
+| 5 | Exploitation Basics | Metasploit simulation, exploit cycle |
+| 6 | OSI Fundamentals | 5 layer OSI dengan attack vectors |
+| 7 | Injection Attacks | SQLi, XXE, OS Command Injection |
+| 8 | Broken Access Control | IDOR, Privilege Escalation |
+| 9 | XSS & Client-Side | Stored/Reflected/DOM XSS |
+| 10 | Cryptography | Insecure storage, weak algorithms |
+| 11 | Social Engineering | Phishing, Pretexting |
+| 12 | Cloud & Mobile Security | S3 Bucket, Mobile Malware |
+| 13 | Red vs Blue Team | Kill chain, SIEM, C2 frameworks |
+
+---
+
+### 7.4 💻 Frontend Development
+
+**Route**: `/frontend`
+
+```mermaid
+graph LR
+    INTRO["📚 Intro Mode<br/>(Slide-based learning)"] -->|Selesai| QUIZ["❓ Quiz Mode<br/>(Assessment)"]
+    QUIZ -->|Lulus| WORK["🔧 Workshop Mode<br/>(Hands-on exercises)"]
+    WORK -->|Selesai| BUILD["🏗️ Builder Mode<br/>(Portfolio creator)"]
+```
+
+**Arsitektur State Machine**: Menggunakan custom hook `useGame()` yang mengelola:
+- `phase` — Tahap saat ini (`intro` → `quiz` → `workshop` → `builder`)
+- `completedModules` — Modul yang sudah diselesaikan
+- `userCodes` — Kode yang ditulis user
+- `canvasItems` / `selectedItemId` — State untuk builder mode
+
+**Komponen Utama**:
+| Komponen | Fungsi | Ukuran |
+|---|---|---|
+| `IntroMode` | Presentasi slide materi HTML/CSS/Bootstrap | 7KB |
+| `QuizMode` | Soal-soal assessment | 6KB |
+| `WorkshopMode` | Latihan coding langsung | 8KB |
+| `BuilderMode` | Drag-and-drop portfolio builder | 16KB |
+| `SlideVisuals` | Visualisasi slide interaktif | 21KB |
+| `Navigation` | Bottom tab navigation | 3KB |
+
+**Data**: `slides.ts`, `questions.ts`, `workshops.ts`, `templates.ts`, `hints.ts`
+
+---
+
+### 7.5 🔀 Git Master
+
+**Route**: `/git-master`
+
+```mermaid
+graph TD
+    NAV["Tab Navigation"] --> MATERI["📖 Materi Tab<br/>(MateriView)"]
+    NAV --> GAME["🎮 Game Tab<br/>(Terminal Training)"]
+    NAV --> QUIZ["❓ Quiz Tab<br/>(Git Quiz)"]
+
+    GAME --> VF["VisualFlow<br/>(Git graph visual)"]
+    GAME --> GC["GameCard<br/>(Terminal + Quiz UI)"]
+    GAME --> SP["SidePanel<br/>(Repo/File/Branch status)"]
+```
+
+**Arsitektur Game Engine**: Custom hook `useGameEngine()` yang mengelola:
+- **Level System** — Progresif dari basic git commands ke advanced
+- **Terminal Simulator** — User mengetik command git dan mendapat feedback
+- **Visual Flow** — Visualisasi git graph (commit, branch, merge)
+- **Score System** — Poin berdasarkan jawaban benar
+
+**Komponen**:
+| Komponen | Fungsi |
+|---|---|
+| `GameCard` | Card utama interaksi (terminal input + quiz) |
+| `MateriView` | Halaman materi belajar Git |
+| `VisualFlow` | Visualisasi git workflow (commit tree) |
+| `SidePanel` | Panel status repo, file, dan branch |
+| `Modals` | Modal end-game, restart |
+| `Header` | Header dengan skor dan progress |
+
+---
+
+### 7.6 📐 UML Mastery
+
+**Route**: `/uml-mastery`
+
+```mermaid
+graph LR
+    MATERI["📖 Materi<br/>(LearningScreen)"] -->|Complete| QUIZ["❓ Quiz<br/>(QuizScreen)"]
+    QUIZ -->|Complete| CASE["📋 Case Study<br/>(KnowledgeScreen)"]
+    CASE --> VMENU["🎨 Visual Menu<br/>(VisualMenuScreen)"]
+    VMENU -->|Select scenario| VBUILD["🔧 Visual Builder<br/>(Drag-and-drop)"]
+```
+
+**Fitur Utama**:
+- **Learning Screen** — Materi UML interaktif (10KB)
+- **Quiz Screen** — Quiz pilihan ganda UML (7KB)
+- **Knowledge Screen** — Case study dunia nyata (4KB)
+- **Visual Menu** — Pilih skenario diagram (7KB)
+- **Visual Builder** — **Drag-and-drop diagram builder** (35KB + 16KB canvas) untuk membuat:
+  - Use Case Diagram
+  - Activity Diagram
+
+**Data**: `learning.ts` (11KB), `quiz.ts` (2.5KB), `uml.ts` (3.5KB), `visual.ts` (3.3KB)
+
+---
+
+### 7.7 🎨 UI/UX Mastery
+
+**Route**: `/ui-ux-mastery`
+
+```mermaid
+graph LR
+    MAT["📚 Material<br/>(FondasiSection)"] --> QUIZ["❓ Visual Quiz<br/>(VisualQuiz)"]
+    QUIZ --> FIX["🔧 Fixer Studio<br/>(FixerStudio)"]
+```
+
+**Fitur Utama**:
+- **Fondasi Section** — Materi fondasi UI/UX design (3.9KB)
+- **Visual Quiz** — Quiz dengan komponen visual interaktif (8.3KB)
+- **Fixer Studio** — Studio untuk memperbaiki desain yang "rusak" (8.7KB)
+
+**Komponen Visual** (41 komponen!):
+
+**Quiz Visuals** (21 komponen):
+`QuizBlackSmear`, `QuizBreadcrumbNeed`, `QuizBtnHierarchy`, `QuizColorBlind`, `QuizCtaEmphasis`, `QuizEmptyGoal`, `QuizErrorUxw`, `QuizFeedbackFail`, `QuizFidelityRisk`, `QuizFlatAffordance`, `QuizGutter`, `QuizIconLabel`, `QuizJustifiedBad`, `QuizLineHeight`, `QuizNavRisk`, `QuizPlaceholderMemory`, `QuizProximity`, `QuizScanPattern`, `QuizSkeletonWhy`, `QuizThumbReach`, `QuizWrapper`
+
+**Demo Visuals** (20 komponen):
+`A11yColorblind`, `AffordanceDemo`, `BreadcrumbDemo`, `ButtonStateDemo`, `ColorUiModal`, `ConsistencyApp`, `DarkModeDemo`, `EmptyStateDemo`, `FPatternWireframe`, `FormLabelDemo`, `GestaltProximity`, `GridSystemDemo`, `IconNavbar`, `SkeletonDemo`, `ThumbZoneDemo`, `TypoAdvancedDemo`, `TypographyWireframe`, `UiUxComparison`, `WhitespaceCards`, `WireframeToUi`
+
+---
+
+## 8. Diagram Alur Data Keseluruhan
+
+```mermaid
+graph TB
+    subgraph "Client Browser"
+        USER["👤 User"]
+    end
+
+    subgraph "Next.js App Router"
+        ROOT_LAYOUT["RootLayout<br/>(Font + CSS)"]
+
+        subgraph "Dashboard"
+            HOME["Home Page<br/>6 Course Cards"]
+        end
+
+        subgraph "Modul Courses"
+            BL["Backend Laravel<br/>4 sub-fitur"]
+            EH["Ethical Hacking<br/>13 modul + tools"]
+            FE["Frontend Dev<br/>4-phase state machine"]
+            GM["Git Master<br/>Game engine + terminal"]
+            UML["UML Mastery<br/>Visual builder"]
+            UIUX["UI/UX Mastery<br/>41 visual components"]
+        end
+
+        subgraph "Data Layer"
+            STATIC["Static Data Files<br/>(TypeScript objects)"]
+        end
+
+        subgraph "Design System"
+            GCSS["globals.css<br/>Brand tokens + animations"]
+            TWCFG["tailwind.config.ts<br/>Custom colors + keyframes"]
+        end
+    end
+
+    USER --> ROOT_LAYOUT
+    ROOT_LAYOUT --> HOME
+    HOME --> BL & EH & FE & GM & UML & UIUX
+    BL & EH & FE & GM & UML & UIUX --> STATIC
+    GCSS --> ROOT_LAYOUT
+    TWCFG --> GCSS
+```
+
+---
+
+## 9. Pola Arsitektur per Modul
+
+```mermaid
+graph TB
+    subgraph "Pattern: Setiap Modul"
+        PAGE["page.tsx<br/>(Entry point)"]
+        LAYOUT["layout.tsx<br/>(Sub-layout)"]
+        COMP["components/<br/>(UI Components)"]
+        DATA["data/<br/>(Static content)"]
+        HOOKS["hooks/<br/>(State logic)"]
+        TYPES["types/<br/>(TypeScript interfaces)"]
+        CSS["globals.css<br/>(Module-specific styles)"]
+    end
+
+    LAYOUT --> PAGE
+    PAGE --> COMP
+    PAGE --> HOOKS
+    COMP --> DATA
+    HOOKS --> DATA
+    COMP --> TYPES
+    CSS --> LAYOUT
+```
+
+Setiap modul mengikuti pola yang konsisten:
+1. **`page.tsx`** — Entry point, orchestrator
+2. **`layout.tsx`** — Sub-layout (metadata, font, styling khusus)
+3. **`components/`** — Komponen UI yang reusable dalam modul
+4. **`data/`** — Data statis (materi, soal, konfigurasi) dalam TypeScript
+5. **`hooks/`** — Custom hooks untuk state management (ada di Frontend & Git)
+6. **`types/`** — TypeScript type definitions (ada di Git & UI/UX)
+
+---
+
+## 10. Cara Menjalankan
+
+```bash
+# 1. Install dependencies
+pnpm install
+
+# 2. Jalankan development server
+pnpm dev
+# Akses: http://localhost:3000
+
+# 3. Build untuk production
+pnpm build
+
+# 4. Jalankan production build
+pnpm start
+```
+
+---
+
+## 11. Statistik Project
+
+| Metrik | Nilai |
+|---|---|
+| Total Modul Kursus | 6 |
+| Total Sub-Modul Ethical Hacking | 13 |
+| Total Komponen Visual UI/UX | 41 |
+| File Terbesar | `ethical-hacking/modules/[id]/page.tsx` (97KB) |
+| Total Dependencies | 16 (prod) + 6 (dev) |
+| Design System Tokens | 15+ CSS custom properties |
+| Animasi Custom | 8 keyframe animations |
+| Path Aliases | 7 aliases |

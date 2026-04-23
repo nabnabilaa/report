@@ -1,0 +1,148 @@
+# 🛠️ Detail Ekstrim Infrastruktur & Fitur SaaS: johankevin2202
+
+Sesuai permintaan, dokumen ini mendedah secara mutlak dan spesifik **setiap halaman (file `.blade.php`), kontroler logika (`.php`), dan arsitektur* yang dibangun oleh Johan. Johan berfokus pada **Micro-SaaS Tooling**, algoritma penyaringan, dan peningkatan infrastruktur LMS.
+
+---
+
+## 🏗️ 1. Sistem "SaaS Website Builder" (GrapesJS)
+
+Johan mengubah fungsi dasar LMS menjadi sebuah "pabrik" *landing page* bagi pengguna.
+
+### A. Halaman Editor Builder (`resources/views/user/website-builder/builder.blade.php`)
+Ini adalah halaman utama pembuat web. Johan tidak sekadar memasang pustaka (library), melainkan memodifikasinya secara radikal:
+- **Premium Header (UI/UX):** Mengganti bilah alat (toolbar) bawaan yang kaku dengan `.premium-header` tembus pandang (`backdrop-filter: blur(10px)`) berwarna hitam pekat (`--dark-bg: #121212`), memberi kesan ala editor profesional (seperti Figma atau Webflow).
+- **Layar Pemuatan (Loading Screen):** Menambahkan blok HTML `#editor-loader`. Mengingat GrapesJS merender banyak DOM (Document Object Model), layar ini menahan pengguna agar tidak melihat elemen yang berantakan saat aplikasi pertama kali dimuat. Ia hilang otomatis via efek `opacity 0.5s ease`.
+- **Ekspansi Plugin Ekstrem:** Memuat puluhan ekstensi eksternal secara langsung ke kanvas, termasuk: form kontak (`grapesjs-plugin-forms`), pewaktu mundur (`grapesjs-component-countdown`), hingga parser *PostCSS*.
+- **Penyimpanan Latar Belakang (AJAX No-Refresh):** 
+  Johan meretas (override) fungsi *storageManager*. Daripada menyimpan di `localStorage` peramban, ia memprogram:
+  ```javascript
+  storageManager: {
+      type: 'remote', stepsBeforeSave: 3, autosave: true, urlStore: apiUrl
+  }
+  ```
+  *Artinya:* Setiap pengguna menarik (drag) 3 buah blok, *browser* secara diam-diam mengirimkan file CSS dan struktur HTML ke API Laravel.
+
+### B. Kontroler API (`app/Http/Controllers/LMS/UserWebsiteController.php`)
+- **Proses Data:** Menangani tembakan `PUT` dari GrapesJS di *frontend*. Data HTML/CSS yang dikirim dari peramban tidak dipecah-pecah ke berbagai tabel, melainkan dilempar mentah (raw) dan disimpan sebagai *JSON Blob* di basis data.
+
+---
+
+## 📝 2. "Dynamic Survey Creator" (SurveyJS UMKM)
+
+### A. Halaman Pembuat Survei (`resources/views/user/survey/creator.blade.php`)
+Sistem pembuat kuesioner dinamis tanpa batasan kolom tabel.
+- **Hacking UI Lisensi:** Johan menggunakan CSS khusus untuk menyembunyikan paksa pita (banner) "Belum Berlisensi" dari SurveyJS.
+  ```css
+  .svc-creator__banner, a[href*="surveyjs.io/buy"] { display: none !important; }
+  ```
+- **Injeksi Logika Simpan:** Johan mematikan tombol *save* bawaan *library*. Ia memprogram *Arrow Function* JavaScript untuk menerjemahkan tata letak survei yang sedang dibuat menjadi file JSON raksasa:
+  ```javascript
+  creator.saveSurveyFunc = (saveNo, callback) => {
+      const surveyData = { title: creator.survey.title, survey_json: creator.JSON };
+      fetch("{{ route('lms.user.survey.store') }}", { method: 'POST', body: JSON.stringify(surveyData) })
+  }
+  ```
+
+### B. Kontroler Distribusi (`app/Http/Controllers/UserSurveyController.php`)
+- Menangani 2 tipe *payload* JSON: `survey_json` (struktur pertanyaan yang dibuat admin) dan `result_json` (jawaban yang diisi oleh responden). Pendekatan **NoSQL di dalam SQL** ini membuat survei bisa diubah pertanyaannya kapan saja tanpa merusak basis data.
+
+---
+
+## 🎥 3. "Smart Media Embed" (Sistem Pemutar Materi Otomatis)
+
+### A. Tampilan Modul Kelas (`resources/views/lms/module-detail-new.blade.php`)
+Awalnya, LMS hanya dapat memainkan video (YouTube). Johan merombak struktur *blade* agar LMS bisa menjadi *document viewer* pintar.
+- **Algoritma Ekstensi PHP di Blade:** 
+  Johan menulis fungsi `pathinfo($materialName, PATHINFO_EXTENSION)`. Kode ini membedah nama berkas materi yang diunggah pengguna.
+- **Percabangan Logika (Conditionals):**
+  - Jika ekstensi **PDF**: Ia menggunakan `<iframe>` standar berukuran layar penuh.
+  - Jika ekstensi **JPG/PNG**: Dirender menjadi kotak gambar (`<img>`) di tengah layar berlatar belakang abu-abu halus.
+  - **Hacking Layanan Google:** Jika materi berupa **PowerPoint (.ppt)** atau **MS Word (.doc)**, peramban bawaan tidak bisa merendernya. Johan mem- *bypass* batasan ini dengan "menyita" layanan *Google Docs Viewer*:
+    `<iframe src="https://docs.google.com/gview?url={{ urlencode($fileUrl) }}&embedded=true"></iframe>`
+- **UI Ikon Dinamis:** Nama file kini memiliki ikon spesifik. Ia menetapkan `$fileIcon = 'fas fa-file-powerpoint text-warning';` jika itu PPT, atau warna merah (`text-danger`) jika itu PDF.
+
+---
+
+## 📅 4. Sistem "Event Matrix" (Kalender LMS)
+
+### A. Otak Algoritma Event (`app/Http/Controllers/LMS/EventController.php`)
+Johan tidak asal menampilkan daftar acara (event), ia membangun *matrix* penyaringan waktu yang presisi.
+- **Jendela Waktu Toleransi (Ongoing Filter):** 
+  Untuk menentukan apakah suatu kelas sedang berjalan (Ongoing), Johan menggunakan waktu server `Carbon::now()`. Ia memberikan toleransi keterlambatan 30 menit:
+  `$query->whereBetween('date_start', [$now->subMinutes(30), $endOfStartWindow])`
+- **Pengecekan Tiket Silang:** Acara dipisah menjadi: Acara Publik (tanpa tiket) dan Acara Privat. Sistem memeriksa riwayat tabel `EventParticipant` pengguna secara langsung untuk memberi status apakah pengguna masuk kuota atau tidak.
+
+---
+
+## 🏗️ Diagram Logika Sistem Johan (Flowcharts)
+
+Berikut adalah visualisasi teknis spesifik dari logika yang ditulis oleh Johan:
+
+### 1. Logika Smart Media Embed Parser (Document Viewer)
+
+```mermaid
+flowchart TD
+    A[Siswa Klik Materi] --> B{Apakah ada berkas terlampir?}
+    B -- Tidak --> C[Munculkan label 'Tidak Ada Materi']
+    B -- Ya --> D[Jalankan pathinfo() di Blade]
+    
+    D --> E{Apa Ekstensi Filenya?}
+    
+    E -- isPdf (.pdf) --> F[Suntik <iframe> PDF Reader Native]
+    E -- isImage (.jpg/.png) --> G[Render tag <img> dgn shadow box]
+    E -- isOfficeViewable (.ppt/.doc) --> H[Inject berkas mentah ke URL Google Docs Viewer]
+    E -- Lainnya (.zip) --> I[Generate Tombol Download (FontAwesome Ikon)]
+    
+    F --> Z[Tampilkan langsung ke Layar LMS]
+    G --> Z
+    H --> Z
+    I --> Z
+```
+
+### 2. Algoritma Event Filter Matrix
+
+```mermaid
+flowchart LR
+    subgraph EventController.php
+        REQ[Halaman Event Dibuka] --> T[Validasi Waktu: Carbon::now()]
+        T --> DB[(Database Acara)]
+        
+        DB --> F1{Filter: Ongoing}
+        F1 --> |Mulai di antara<br/>now - 30m s/d now + 30m| O[Ongoing Events]
+        
+        DB --> F2{Filter: Upcoming}
+        F2 --> |Mulai di masa depan<br/>(date_start > now)| U[Upcoming Events]
+        
+        DB --> F3{Filter: Recent}
+        F3 --> |Waktu selesai sudah lewat<br/>(date_end < now)| R[Recent Events]
+        
+        O --> J[Cross-check Tabel EventParticipant]
+        U --> J
+        R --> J
+    end
+    
+    J --> VIEW[Render Daftar Acara ke Blade]
+```
+
+### 3. Arsitektur GrapesJS Auto-Save (SaaS Builder)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant JavaScript (Browser)
+    participant Laravel Backend API
+    participant MySQL (JSON Column)
+
+    Note over User, MySQL: Proses Pembuatan Landing Page
+    User->>JavaScript (Browser): Drag elemen 'Countdown' ke layar
+    User->>JavaScript (Browser): Ubah warna elemen (Aksi ke-2)
+    User->>JavaScript (Browser): Tambahkan Teks (Aksi ke-3)
+    
+    Note right of JavaScript (Browser): Listener aktif karena stepsBeforeSave = 3
+    JavaScript (Browser)->>JavaScript (Browser): Serialize DOM Tree HTML & CSS menjadi JSON
+    
+    JavaScript (Browser)->>Laravel Backend API: AJAX PUT Request (JSON Payload)
+    Laravel Backend API->>MySQL (JSON Column): UPDATE kolom layout_json
+    MySQL (JSON Column)-->>Laravel Backend API: Transaksi Sukses
+    Laravel Backend API-->>JavaScript (Browser): Respons HTTP 200 (OK)
+```

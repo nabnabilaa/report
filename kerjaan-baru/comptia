@@ -1,0 +1,369 @@
+# 📘 AI-CompTIA — Dokumentasi Proyek Lengkap
+
+## 1. Ringkasan Proyek
+
+**AI-CompTIA** adalah aplikasi pembelajaran interaktif berbasis web yang dirancang untuk mempersiapkan pengguna menghadapi sertifikasi **CompTIA AI Essentials** — standar sertifikasi global di bidang Artificial Intelligence. Aplikasi ini menyajikan materi dalam format *multi-page guided learning module* (9 halaman) dengan UI/UX modern bergaya glassmorphism, animasi micro-interaction, dan simulasi interaktif.
+
+> [!IMPORTANT]
+> Proyek ini merupakan bagian dari platform **Maxy Learning** dan berfokus pada edukasi fundamental AI yang mencakup: hierarki AI, cara kerja LLM, framework prompt engineering RCTFA, teknik lanjutan, verifikasi halusinasi, keamanan data, dan workflow integrasi AI.
+
+---
+
+## 2. Technology Stack
+
+| Layer | Teknologi | Versi | Keterangan |
+|-------|-----------|-------|------------|
+| **Framework** | React | 19.2.4 | Single Page Application dengan JSX |
+| **Build Tool** | Vite | 8.0.4 | Lightning-fast HMR & bundling |
+| **Styling** | TailwindCSS | 4.2.2 | Utility-first CSS via `@tailwindcss/vite` plugin |
+| **Icons** | Lucide React | 1.8.0 | 40+ ikon vektor digunakan dalam UI |
+| **Linting** | ESLint | 9.39.4 | Dengan plugin `react-hooks` dan `react-refresh` |
+| **Post-processing** | PostCSS + Autoprefixer | 8.5.9 / 10.5.0 | CSS compatibility |
+| **Type Checking** | TypeScript Types | — | `@types/react` & `@types/react-dom` (type hints only) |
+
+---
+
+## 3. Struktur Proyek
+
+```
+AI-CompTIA/
+├── index.html              # Entry point HTML (SPA mount: #root)
+├── package.json            # Dependencies & scripts
+├── vite.config.js          # Vite + React + TailwindCSS plugin
+├── eslint.config.js        # ESLint configuration
+├── project.md              # Raw project content/notes (81KB)
+├── public/
+│   ├── favicon.svg         # App favicon (Maxy brand)
+│   └── icons.svg           # SVG sprite icons
+└── src/
+    ├── main.jsx            # React entry point (ReactDOM.createRoot)
+    ├── index.css           # Global CSS imports
+    ├── App.css             # App-level custom styles (~2.9KB)
+    ├── App.jsx             # ⭐ MONOLITH — semua komponen (1032 baris, 81KB)
+    └── assets/             # Static assets
+```
+
+> [!NOTE]
+> Seluruh logika aplikasi tergabung dalam satu file `App.jsx` (monolith architecture). File ini berisi komponen `App` utama beserta 9 komponen halaman (`Page1`–`Page9`) dan 1 komponen `Navbar`.
+
+---
+
+## 4. Arsitektur Komponen
+
+```mermaid
+graph TD
+    A["🏠 App.jsx<br/>(Root Component)"]
+    A --> NAV["📌 Navbar<br/>Navigation + Step Indicator"]
+    A --> MAIN["📦 Main Container<br/>Glassmorphism Card"]
+    A --> BOTTOM["⬇️ Bottom Navigation<br/>Prev / Next Buttons"]
+
+    MAIN --> P1["📄 Page1<br/>CompTIA Pitch"]
+    MAIN --> P2["📄 Page2<br/>Pengantar & Realita"]
+    MAIN --> P3["📄 Page3<br/>Hierarki AI"]
+    MAIN --> P4["📄 Page4<br/>Simulasi LLM"]
+    MAIN --> P5["📄 Page5<br/>Framework RCTFA"]
+    MAIN --> P6["📄 Page6<br/>Teknik Lanjutan"]
+    MAIN --> P7["📄 Page7<br/>Halusinasi & Verifikasi"]
+    MAIN --> P8["📄 Page8<br/>Privasi & Keamanan"]
+    MAIN --> P9["📄 Page9<br/>Workflow AI"]
+
+    style A fill:#f97316,color:#fff,stroke:#ea580c
+    style NAV fill:#1e293b,color:#fff,stroke:#334155
+    style MAIN fill:#fff,color:#1e293b,stroke:#e2e8f0
+    style BOTTOM fill:#f1f5f9,color:#475569,stroke:#cbd5e1
+    style P1 fill:#fef3c7,color:#92400e,stroke:#f59e0b
+    style P2 fill:#ffedd5,color:#9a3412,stroke:#f97316
+    style P3 fill:#dbeafe,color:#1e40af,stroke:#3b82f6
+    style P4 fill:#0f172a,color:#34d399,stroke:#334155
+    style P5 fill:#fce7f3,color:#9d174d,stroke:#ec4899
+    style P6 fill:#0f172a,color:#a78bfa,stroke:#334155
+    style P7 fill:#fef2f2,color:#991b1b,stroke:#ef4444
+    style P8 fill:#ecfdf5,color:#065f46,stroke:#10b981
+    style P9 fill:#f0f9ff,color:#0c4a6e,stroke:#0ea5e9
+```
+
+---
+
+## 5. Detail Modul per Halaman
+
+### 📄 Page 1 — *CompTIA Certification Pitch*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Memperkenalkan CompTIA sebagai standar sertifikasi global |
+| **Konten Utama** | Hero card dengan branding CompTIA, statistik (120+ negara, 3 tahun berlaku), ekosistem sertifikasi |
+| **Fitur Interaktif** | Hover animations, CTA button "Mulai pelajari AI fundamental" |
+| **Sertifikasi Ditampilkan** | AI Essentials ✨, AI for Marketing, SecAI+, Security+, CySA+, PenTest+, Tech+, Network+, Cloud+, Data+ |
+
+### 📄 Page 2 — *Pengantar & Realita AI*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Memotivasi pengguna dengan gap antara "memakai" vs "mengarahkan" AI |
+| **Statistik** | 77% pengguna memakai output bulat-bulat, 4x peningkatan dengan prompt terstruktur |
+| **Highlight** | Pengenalan framework **RCTFA** |
+| **UI Pattern** | Hero gradient card → 3-column stat cards |
+
+### 📄 Page 3 — *Hierarki AI (Interactive)*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Membongkar miskonsepsi "semua chatbot = AI" |
+| **Lapisan** | AI → Machine Learning → Deep Learning → Generative AI + LLM |
+| **Fitur Interaktif** | Nested clickable boxes (concentric layers), detail panel yang berubah per klik |
+| **State** | `activeLayer` — menentukan lapisan yang aktif dan menampilkan deskripsi |
+| **Catatan Penting** | Note card: "Model vs Tool" (ChatGPT = tool, GPT-4 = model) |
+
+### 📄 Page 4 — *Simulasi LLM (Animated)*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Menjelaskan bahwa LLM tidak "berpikir" tetapi menghitung probabilitas token |
+| **Simulasi** | 4 tahap animasi: Prompt → Konteks → Prediksi → Output |
+| **Fitur** | Typing animation, token probability bars (98% "Ibukota"), auto-step progression |
+| **State** | `step` (0–4), `typedText`, `outputToken` — dikelola dengan `useEffect` timers |
+| **UI Pattern** | Terminal-style dark card dengan neural engine simulator |
+
+### 📄 Page 5 — *Framework RCTFA*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Mengajarkan formula terstruktur untuk menulis prompt AI |
+| **Framework** | **R**ole → **C**ontext → **T**ask → **F**ormat → **A**udience |
+| **Fitur** | Interactive stepper/progress bar, detail card per langkah dengan logika urutan + contoh praktis |
+| **Perbandingan** | WhatsApp-style chat bubble: Prompt pemula vs Expert (dengan tag RCTFA) |
+| **State** | `activeTab` — menentukan langkah RCTFA yang ditampilkan |
+
+### 📄 Page 6 — *Teknik Lanjutan Pro (Top 1%)*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | 5 teknik expert yang jarang diajarkan |
+| **Teknik** | AI Self-Critique, Staged Output, Devil's Advocate, Prompt Library, Summarize & Continue |
+| **Fitur** | Sidebar navigation dengan tab, terminal-style code block per prompt, copy button |
+| **State** | `activeTech` — index teknik yang aktif |
+| **UI Pattern** | Left sidebar (scrollable on mobile) + main dark panel |
+
+### 📄 Page 7 — *Halusinasi & Verifikasi*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Mengedukasi tentang AI hallucination dan cara memverifikasi output |
+| **Anatomi Halusinasi** | Angka/statistik spesifik, hukum & pasal, link URL palsu |
+| **Radar Bahasa** | 4 level confidence: Relatif Yakin → Kurang Yakin → Red Flag → Sering Mengarang |
+| **Strategi Verifikasi** | Minta sumber spesifik, serang sudut berbeda, AI terkoneksi web, cek manual sumber primer |
+
+### 📄 Page 8 — *Privasi & Keamanan Data*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Mengajarkan klasifikasi risiko data saat menggunakan AI |
+| **3 Tier AI** | Public AI Chatbot, Enterprise AI, Local Models (Ollama/LM Studio) |
+| **Traffic Light** | 🔴 MERAH (NIK, password, NDA) → 🟡 KUNING (nama karyawan, angka keuangan) → 🟢 HIJAU (konsep umum, template) |
+| **Praktik Anonimisasi** | Chat bubble perbandingan: data bocor vs aman setelah anonimisasi |
+| **Konsep** | **Minimum Viable Context** — berikan AI hanya konteks yang diperlukan |
+
+### 📄 Page 9 — *Workflow AI & Penutup*
+| Aspek | Detail |
+|-------|--------|
+| **Tujuan** | Mengintegrasikan AI ke dalam sistem kerja permanen |
+| **3 Peran AI** | 🎓 Guru (belajar konsep baru), 💡 Partner Kreatif (brainstorming), ⚡ Otomator (tugas repetitif — ROI tertinggi) |
+| **Grand Finale** | Card ringkasan modul + CTA "Ambil Sertifikasi CompTIA AI Essentials" |
+
+---
+
+## 6. User Flow Diagram
+
+```mermaid
+flowchart LR
+    START(["🚀 User Masuk"])
+    START --> P1["Page 1<br/>CompTIA Pitch"]
+    P1 -->|Klik 'Mulai'| P2["Page 2<br/>Pengantar"]
+    P2 -->|Lanjutkan| P3["Page 3<br/>Hierarki AI"]
+    P3 -->|Lanjutkan| P4["Page 4<br/>Simulasi LLM"]
+    P4 -->|Lanjutkan| P5["Page 5<br/>Framework RCTFA"]
+    P5 -->|Lanjutkan| P6["Page 6<br/>Teknik Lanjutan"]
+    P6 -->|Lanjutkan| P7["Page 7<br/>Verifikasi"]
+    P7 -->|Lanjutkan| P8["Page 8<br/>Keamanan Data"]
+    P8 -->|Lanjutkan| P9["Page 9<br/>Workflow & Penutup"]
+    P9 -->|Selesai Modul| CERT(["🏆 Ambil Sertifikasi"])
+
+    P2 -.->|Kembali| P1
+    P3 -.->|Kembali| P2
+    P4 -.->|Kembali| P3
+    P5 -.->|Kembali| P4
+    P6 -.->|Kembali| P5
+    P7 -.->|Kembali| P6
+    P8 -.->|Kembali| P7
+    P9 -.->|Kembali| P8
+
+    style START fill:#f97316,color:#fff,stroke:#ea580c
+    style CERT fill:#10b981,color:#fff,stroke:#059669
+    style P1 fill:#fef3c7,color:#92400e
+    style P2 fill:#ffedd5,color:#9a3412
+    style P3 fill:#dbeafe,color:#1e40af
+    style P4 fill:#1e293b,color:#34d399
+    style P5 fill:#fce7f3,color:#9d174d
+    style P6 fill:#1e293b,color:#a78bfa
+    style P7 fill:#fef2f2,color:#991b1b
+    style P8 fill:#ecfdf5,color:#065f46
+    style P9 fill:#f0f9ff,color:#0c4a6e
+```
+
+---
+
+## 7. State Management Flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Page1 : currentPage = 1
+    Page1 --> Page2 : nextPage()
+    Page2 --> Page3 : nextPage()
+    Page3 --> Page4 : nextPage()
+    Page4 --> Page5 : nextPage()
+    Page5 --> Page6 : nextPage()
+    Page6 --> Page7 : nextPage()
+    Page7 --> Page8 : nextPage()
+    Page8 --> Page9 : nextPage()
+    Page9 --> [*] : Selesai Modul
+
+    Page2 --> Page1 : prevPage()
+    Page3 --> Page2 : prevPage()
+    Page4 --> Page3 : prevPage()
+    Page5 --> Page4 : prevPage()
+    Page6 --> Page5 : prevPage()
+    Page7 --> Page6 : prevPage()
+    Page8 --> Page7 : prevPage()
+    Page9 --> Page8 : prevPage()
+
+    state Page3 {
+        [*] --> genai
+        genai --> ai : Click
+        ai --> ml : Click
+        ml --> dl : Click
+        dl --> genai : Click
+    }
+
+    state Page4 {
+        [*] --> Step0_Idle
+        Step0_Idle --> Step1_Typing : Play
+        Step1_Typing --> Step2_Context : Auto 800ms
+        Step2_Context --> Step3_Predict : Auto 1500ms
+        Step3_Predict --> Step4_Output : Auto 2000ms
+        Step4_Output --> Step0_Idle : Reset
+    }
+
+    state Page5 {
+        [*] --> Tab_R
+        Tab_R --> Tab_C : Click
+        Tab_C --> Tab_T : Click
+        Tab_T --> Tab_F : Click
+        Tab_F --> Tab_A : Click
+    }
+
+    state Page6 {
+        [*] --> Tech_0_SelfCritique
+        Tech_0_SelfCritique --> Tech_1_Staged : Click
+        Tech_1_Staged --> Tech_2_Devil : Click
+        Tech_2_Devil --> Tech_3_Library : Click
+        Tech_3_Library --> Tech_4_Summarize : Click
+    }
+```
+
+---
+
+## 8. Kurikulum & Hierarki Konten
+
+```mermaid
+graph TB
+    ROOT["🎯 CompTIA AI Essentials<br/>Kurikulum Pembelajaran"]
+
+    ROOT --> MOD1["📘 Modul 1: Pengantar<br/>(Page 1-2)"]
+    ROOT --> MOD2["🧠 Modul 2: Konsep AI<br/>(Page 3-4)"]
+    ROOT --> MOD3["🛠️ Modul 3: Prompt Engineering<br/>(Page 5-6)"]
+    ROOT --> MOD4["🔒 Modul 4: Safety & Ethics<br/>(Page 7-8)"]
+    ROOT --> MOD5["🚀 Modul 5: Implementasi<br/>(Page 9)"]
+
+    MOD1 --> M1A["Ekosistem CompTIA"]
+    MOD1 --> M1B["Gap 'Memakai' vs 'Mengarahkan'"]
+    MOD1 --> M1C["Statistik Penggunaan AI"]
+
+    MOD2 --> M2A["Hierarki: AI → ML → DL → GenAI"]
+    MOD2 --> M2B["Model vs Tool"]
+    MOD2 --> M2C["Token Prediction Simulation"]
+    MOD2 --> M2D["Probabilistic Nature of LLMs"]
+
+    MOD3 --> M3A["Framework RCTFA<br/>Role-Context-Task-Format-Audience"]
+    MOD3 --> M3B["Perbandingan Prompt Pemula vs Expert"]
+    MOD3 --> M3C["5 Teknik Lanjutan"]
+    M3C --> T1["AI Self-Critique"]
+    M3C --> T2["Staged Output"]
+    M3C --> T3["Devil's Advocate"]
+    M3C --> T4["Prompt Library"]
+    M3C --> T5["Summarize & Continue"]
+
+    MOD4 --> M4A["Anatomi Halusinasi AI"]
+    MOD4 --> M4B["Radar Confidence Language"]
+    MOD4 --> M4C["4 Strategi Verifikasi"]
+    MOD4 --> M4D["Klasifikasi Data Traffic Light"]
+    MOD4 --> M4E["Minimum Viable Context"]
+    MOD4 --> M4F["Praktik Anonimisasi"]
+
+    MOD5 --> M5A["AI sebagai Guru"]
+    MOD5 --> M5B["AI sebagai Partner Kreatif"]
+    MOD5 --> M5C["AI sebagai Otomator"]
+
+    style ROOT fill:#f97316,color:#fff,stroke:#ea580c
+    style MOD1 fill:#fef3c7,color:#92400e,stroke:#f59e0b
+    style MOD2 fill:#dbeafe,color:#1e40af,stroke:#3b82f6
+    style MOD3 fill:#fce7f3,color:#9d174d,stroke:#ec4899
+    style MOD4 fill:#fef2f2,color:#991b1b,stroke:#ef4444
+    style MOD5 fill:#ecfdf5,color:#065f46,stroke:#10b981
+```
+
+---
+
+## 9. Design System & UI Patterns
+
+### Warna Utama
+| Peran | Warna | Penggunaan |
+|-------|-------|------------|
+| **Primary** | `orange-500` → `pink-500` | CTA buttons, active states, brand gradient |
+| **Dark Mode** | `slate-900` | Terminal cards, dark panels |
+| **Success** | `emerald-500` | AI output, safe data, completion states |
+| **Danger** | `red-500` | Warnings, hallucination alerts, unsafe data |
+| **Info** | `blue-500` | User input, learning sections |
+| **Creative** | `purple-500` | Enterprise, advanced features |
+
+### Pattern UI yang Digunakan
+- **Glassmorphism** — `bg-white/70 backdrop-blur-xl` pada container utama
+- **Gradient Cards** — Hero sections dengan gradient backgrounds
+- **Terminal Style** — Dark code blocks untuk prompt templates
+- **WhatsApp Chat Bubbles** — Perbandingan prompt (dengan tail triangle)
+- **Traffic Light System** — Klasifikasi risiko data (Merah/Kuning/Hijau)
+- **Nested Concentric Circles** — Visualisasi hierarki AI
+- **Step Progress Bar** — Navbar stepper + RCTFA progression
+- **Micro-animations** — `hover:scale-105`, `hover:-translate-y-2`, `animate-pulse`
+
+---
+
+## 10. Cara Menjalankan
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Development server
+npm run dev
+
+# 3. Production build
+npm run build
+
+# 4. Preview production build
+npm run preview
+```
+
+---
+
+## 11. File Utama
+
+| File | Ukuran | Deskripsi |
+|------|--------|-----------|
+| [App.jsx](file:///c:/laragon/www/AI-CompTIA/src/App.jsx) | 81 KB | Monolith — seluruh komponen dan logika aplikasi |
+| [App.css](file:///c:/laragon/www/AI-CompTIA/src/App.css) | 2.9 KB | Custom animations dan styling tambahan |
+| [main.jsx](file:///c:/laragon/www/AI-CompTIA/src/main.jsx) | 229 B | Entry point React |
+| [index.html](file:///c:/laragon/www/AI-CompTIA/index.html) | 360 B | HTML shell SPA |
+| [vite.config.js](file:///c:/laragon/www/AI-CompTIA/vite.config.js) | 220 B | Konfigurasi Vite + React + TailwindCSS |
+| [project.md](file:///c:/laragon/www/AI-CompTIA/project.md) | 81 KB | Raw notes/content proyek |

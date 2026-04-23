@@ -1,0 +1,398 @@
+# 📊 Laporan Kontribusi Git — Nabila Johan (`johankevin2202@gmail.com`)
+
+**Repository:** `laravel-maxy-backendv2`  
+**Excluded:** `public/laravel-maxy-frontendv2`  
+**Periode:** Januari 2026 – April 2026 (seluruh kontribusi yang tercatat)
+
+> [!IMPORTANT]
+> **Tidak ditemukan commit di bulan November** dari author ini. Commit paling awal tercatat di **27 Januari 2026**. Dokumentasi ini mencakup **seluruh kontribusi** yang ada di repository.
+
+---
+
+## 📈 Ringkasan Statistik
+
+| Bulan | Jumlah Commit | Files Changed | Insertions | Deletions |
+|-------|:---:|:---:|:---:|:---:|
+| **Januari 2026** | 4 | 11 | 523+ | 29- |
+| **Februari 2026** | 4 | 18 | 471+ | 11- |
+| **Maret 2026** | 7 | 39 | 744+ | 135- |
+| **April 2026** | 9 | 20 | 2,012+ | 259- |
+| **Total** | **25 commit** | **53 file unik** | **~3,750+** | **~434-** |
+
+---
+
+## 🗓️ Detail Per Bulan
+
+### Januari 2026 — Laravel 12 Upgrade & Setup
+
+| Tanggal | Commit | Deskripsi |
+|---------|--------|-----------|
+| 27 Jan | `1c538e7` | **update: laravel12** — Upgrade `composer.json`, `config/modules.php`, `app/Http/Kernel.php` |
+| 27 Jan | `4ef9b59` | **update: laravel 12** — Penambahan `error.txt` untuk debugging |
+| 27 Jan | `09ef372` | **update: laravel 12** — Upgrade vendor dependencies (massive vendor changes) |
+| 28 Jan | `8a3fa37` | **Merge branch 'main' into development** — Sinkronisasi branch |
+
+**Fokus utama:** Migrasi framework dari versi sebelumnya ke **Laravel 12**, termasuk update dependency, konfigurasi kernel, dan modul.
+
+#### File yang diubah:
+- [composer.json](file:///c:/laragon/www/laravel-maxy-backendv2/composer.json) — Update dependencies Laravel 12
+- [config/modules.php](file:///c:/laragon/www/laravel-maxy-backendv2/config/modules.php) — Konfigurasi modul
+- [app/Http/Kernel.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Kernel.php) — Middleware kernel
+
+---
+
+### Februari 2026 — Fitur Baru: Survey UMKM & Website Builder
+
+| Tanggal | Commit | Deskripsi |
+|---------|--------|-----------|
+| 4 Feb | `3d92ad9` | **Merge remote changes** — Survey clone + exam attempts (8 files, 109+, 11-) |
+| 26 Feb | `be312cc` | **feat: survey umkm** — API survey UMKM baru (5 files, 171+) |
+| 26 Feb | `c268e32` | **feat: website builder** — API website builder (4 files, 189+) |
+| 26 Feb | `ec44774` | **fix: web build error 500** — Fix cache services |
+
+#### 🆕 File Baru yang Dibuat:
+- [app/Http/Controllers/Api/UserSurveyController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/Api/UserSurveyController.php) — Controller API untuk survey UMKM
+- [app/Models/UserSurvey.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/UserSurvey.php) — Model UserSurvey
+- [app/Models/UserSurveyResult.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/UserSurveyResult.php) — Model hasil survey
+- [app/Http/Controllers/Api/UserWebsiteController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/Api/UserWebsiteController.php) — Controller API website builder
+- [app/Models/UserWebsite.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/UserWebsite.php) — Model UserWebsite
+- [fix_slugs.php](file:///c:/laragon/www/laravel-maxy-backendv2/fix_slugs.php) — Script utilitas perbaikan slug
+- [test_schema.php](file:///c:/laragon/www/laravel-maxy-backendv2/test_schema.php) — Script testing schema
+
+#### File yang Dimodifikasi:
+- [routes/api.php](file:///c:/laragon/www/laravel-maxy-backendv2/routes/api.php) — Penambahan route API survey & website
+- [app/Http/Controllers/CourseModuleController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/CourseModuleController.php) — Perbaikan exam attempts
+- [app/Http/Controllers/MSurveyController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/MSurveyController.php) — Clone survey functionality
+- [app/Models/MSurvey.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/MSurvey.php) — Relasi survey
+- [app/Models/SurveyResult.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/SurveyResult.php) — Model survey result
+- Views survey: `m_survey/addv3.blade.php`, `m_survey/editv3.blade.php`
+- Views course module: `course_module/child/manage.blade.php`
+
+---
+
+### Maret 2026 — Event System, Bilingual Support & CDN Fix
+
+| Tanggal | Commit | Deskripsi |
+|---------|--------|-----------|
+| 11 Mar | `1b0b50a` | **fix: api route file** — Fix CDN controller & route API (7 files) |
+| 11 Mar | `428d0aa` | **Revert "fix: api route file"** — Rollback perubahan di atas |
+| 12 Mar | `1db74ac` | **test: server** — Test server indicator di dashboard |
+| 12 Mar | `0153bd3` | **test: add server indicator to dashboard** — Server test |
+| 26 Mar | `4b1b8ad` | **update: event csv** — Export CSV untuk attendance event |
+| 27 Mar | `a6ab324` | **feat: event bilingual** — Dukungan bilingual (ID/EN) untuk event |
+| 30 Mar | `26338ba` | **feat: blog bilingual** — Dukungan bilingual untuk blog |
+| 31 Mar | `d733478` | **update: event flow, calendar, export csv** — Major event update (12 files, 547+) |
+
+#### 🆕 File Baru yang Dibuat:
+- [app/Console/Commands/SendEventReminders.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Console/Commands/SendEventReminders.php) — Artisan command untuk kirim reminder email event
+- [app/Mail/EventReminderMail.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Mail/EventReminderMail.php) — Mailable class reminder event
+- [resources/views/emails/event_reminder.blade.php](file:///c:/laragon/www/laravel-maxy-backendv2/resources/views/emails/event_reminder.blade.php) — Template email reminder
+
+#### File yang Dimodifikasi:
+- [app/Http/Controllers/EventController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/EventController.php) — Export CSV, calendar, bilingual support (+179 lines)
+- [app/Http/Controllers/CDNController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/CDNController.php) — Fix route file handling
+- [app/Http/Controllers/BlogController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/BlogController.php) — Bilingual blog
+- [app/Models/Event.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/Event.php) — Kolom bilingual
+- [app/Models/MBlog.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/MBlog.php) — Kolom bilingual
+- [app/Models/EventRequirement.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Models/EventRequirement.php) — Relasi requirement
+- [app/Console/Kernel.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Console/Kernel.php) — Register scheduled command
+- Views event: `addv3`, `editv3`, `attendancev3`, `verificationv3`, `requirement/*`
+- Views blog: `add.blade.php`, `edit.blade.php`
+- Views dashboard: `index-v2.blade.php`, `jago-digital/pages/dashboard/index.blade.php`
+
+---
+
+### April 2026 — User Analytics & LMS Fix
+
+| Tanggal | Commit | Deskripsi |
+|---------|--------|-----------|
+| 12 Apr | `a690c55` | **feat: user analytic** — Fitur utama user analytics (8 files, 1,233+) |
+| 12 Apr | `072dfe3` | **update: feat user analytic fix progress rate etc** — Refinement (3 files, 155+) |
+| 12 Apr | `869b60d` | **update: perhitungan progress rate** — Fix kalkulasi |
+| 12 Apr | `0daea9c` | **update: rumus progress rate** — Update formula |
+| 12 Apr | `ce975ae` | **update: rumus progress rate user analytic** — Final formula |
+| 13 Apr | `75a4c62` | **fix: pdf & img embed lms** — Fix embed PDF/image di LMS |
+| 13 Apr | `f17a668` | **debug material** — Debugging material access |
+| 13 Apr | `6f3955b` | **fix: material not found** — Fix material not found error |
+| 13 Apr | `a2256b3` | **update: feat user analytic filter by year/month** — Filter analytics (3 files, 514+) |
+
+#### 🆕 File Baru yang Dibuat:
+- [app/Exports/UserActivityExport.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Exports/UserActivityExport.php) — Export data aktivitas user (Laravel Excel)
+- [app/Http/Controllers/UserCourseController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/UserCourseController.php) — Controller utama user analytics (~500 lines)
+- [resources/views/user_course/index.blade.php](file:///c:/laragon/www/laravel-maxy-backendv2/resources/views/user_course/index.blade.php) — Halaman index user analytics (~368 lines)
+- [resources/views/user_course/detail.blade.php](file:///c:/laragon/www/laravel-maxy-backendv2/resources/views/user_course/detail.blade.php) — Halaman detail analytics (~459 lines)
+- [test_query.php](file:///c:/laragon/www/laravel-maxy-backendv2/test_query.php) — Script testing query
+
+#### File yang Dimodifikasi:
+- [app/Http/Controllers/CDNController.php](file:///c:/laragon/www/laravel-maxy-backendv2/app/Http/Controllers/CDNController.php) — Fix PDF & image embed
+- [routes/web.php](file:///c:/laragon/www/laravel-maxy-backendv2/routes/web.php) — Penambahan route user analytics
+- [resources/views/partials/side-navbar.blade.php](file:///c:/laragon/www/laravel-maxy-backendv2/resources/views/partials/side-navbar.blade.php) — Menu sidebar user analytics
+- [public/assets/cms-v3/js/pages/datatables.init.js](file:///c:/laragon/www/laravel-maxy-backendv2/public/assets/cms-v3/js/pages/datatables.init.js) — DataTables configuration
+
+---
+
+## 🔍 Penjabaran Fitur Utama
+
+### 1. 🔄 Laravel 12 Migration (Januari 2026)
+Upgrade framework dari versi sebelumnya ke Laravel 12, mencakup:
+- Update seluruh dependency di `composer.json`
+- Penyesuaian konfigurasi middleware di `Kernel.php`
+- Update konfigurasi modul di `config/modules.php`
+- Penanganan error deployment
+
+### 2. 📋 Survey UMKM API (Februari 2026)
+Sistem survey untuk UMKM melalui API:
+- **CRUD survey** via REST API
+- Model `UserSurvey` & `UserSurveyResult` untuk menyimpan jawaban
+- Integrasi dengan sistem survey master (`MSurvey`)
+- Clone survey dari template yang sudah ada
+- Exam attempts management pada course module
+
+### 3. 🌐 Website Builder API (Februari 2026)
+API untuk fitur website builder:
+- **CRUD** user website melalui REST API
+- Model `UserWebsite` dengan field yang diperlukan
+- Script `fix_slugs.php` untuk perbaikan slug otomatis
+- Routing API di `routes/api.php`
+
+### 4. 🌍 Bilingual Support (Maret 2026)
+Dukungan konten dalam 2 bahasa (Indonesia & English):
+- **Event bilingual** — Kolom baru untuk judul/deskripsi EN pada form add/edit event
+- **Blog bilingual** — Kolom baru untuk konten EN pada blog add/edit
+- Update model `Event` dan `MBlog` dengan kolom baru
+
+### 5. 📅 Event System Enhancement (Maret 2026)
+Peningkatan signifikan pada modul Event:
+- **Export CSV** — Export data attendance ke CSV
+- **Calendar integration** — Penjadwalan event pada kalender
+- **Email reminder** — Artisan command `SendEventReminders` + Mailable class
+- **Event verification** — Peningkatan UI verifikasi peserta event
+- **Event requirement** — CRUD requirement peserta event
+- **Scheduled task** — Auto-send reminder melalui Laravel Scheduler
+
+### 6. 📊 User Analytics Dashboard (April 2026)
+Fitur analytics terbesar (~1,750+ lines):
+- **Dashboard index** — Tabel data semua user dengan DataTables
+- **Detail per user** — Progress rate per course, material tracking
+- **Export Excel** — Export aktivitas user via `UserActivityExport` (Laravel Excel)
+- **Filter tahun/bulan** — Filtering data berdasarkan periode
+- **Progress rate calculation** — Formula kalkulasi persentase progress belajar
+- **PDF & Image embed fix** — Perbaikan tampilan materi PDF/gambar di LMS
+
+---
+
+## 🏗️ Diagram Arsitektur Perubahan
+
+### Diagram Alur Fitur Utama
+
+```mermaid
+graph TB
+    subgraph "🔧 Januari 2026 - Infrastructure"
+        L12["Laravel 12 Upgrade"]
+        L12 --> COMP["composer.json"]
+        L12 --> KERN["Http/Kernel.php"]
+        L12 --> MOD["config/modules.php"]
+    end
+
+    subgraph "📋 Februari 2026 - API Features"
+        SURVEY["Survey UMKM API"]
+        SURVEY --> USC["UserSurveyController"]
+        SURVEY --> USM["UserSurvey Model"]
+        SURVEY --> USRM["UserSurveyResult Model"]
+        
+        WEB["Website Builder API"]
+        WEB --> UWC["UserWebsiteController"]
+        WEB --> UWM["UserWebsite Model"]
+        
+        MERGE["Survey Clone + Exam Attempts"]
+        MERGE --> MSC["MSurveyController"]
+        MERGE --> CMC["CourseModuleController"]
+    end
+
+    subgraph "🌍 Maret 2026 - Content & Events"
+        BILINGUAL["Bilingual Support"]
+        BILINGUAL --> BLOG_BI["Blog Bilingual"]
+        BILINGUAL --> EVT_BI["Event Bilingual"]
+        
+        EVENT["Event Enhancement"]
+        EVENT --> CSV["Export CSV"]
+        EVENT --> CAL["Calendar"]
+        EVENT --> REMIND["Email Reminder"]
+        EVENT --> VERIFY["Verification UI"]
+        EVENT --> REQ["Requirements CRUD"]
+        
+        REMIND --> SEND_CMD["SendEventReminders Command"]
+        REMIND --> MAIL["EventReminderMail"]
+        REMIND --> EMAIL_VIEW["email_reminder.blade.php"]
+    end
+
+    subgraph "📊 April 2026 - Analytics"
+        ANALYTICS["User Analytics"]
+        ANALYTICS --> UCC["UserCourseController"]
+        ANALYTICS --> UAE["UserActivityExport"]
+        ANALYTICS --> IDX["index.blade.php"]
+        ANALYTICS --> DET["detail.blade.php"]
+        
+        FIX["LMS Fixes"]
+        FIX --> CDN["CDNController"]
+        FIX --> PDF["PDF & Image Embed"]
+        FIX --> MAT["Material Not Found"]
+    end
+
+    style L12 fill:#4A90D9,color:#fff
+    style SURVEY fill:#7B68EE,color:#fff
+    style WEB fill:#7B68EE,color:#fff
+    style BILINGUAL fill:#2ECC71,color:#fff
+    style EVENT fill:#E67E22,color:#fff
+    style ANALYTICS fill:#E74C3C,color:#fff
+    style FIX fill:#F39C12,color:#fff
+```
+
+### Diagram Hubungan Controller ↔ Model ↔ View
+
+```mermaid
+graph LR
+    subgraph "Controllers"
+        EC["EventController"]
+        BC["BlogController"]
+        USVC["UserSurveyController<br/>(API)"]
+        UWBC["UserWebsiteController<br/>(API)"]
+        UCC["UserCourseController"]
+        CDNC["CDNController"]
+        MSVC["MSurveyController"]
+        CMOC["CourseModuleController"]
+    end
+
+    subgraph "Models"
+        EV["Event"]
+        ER["EventRequirement"]
+        MB["MBlog"]
+        US["UserSurvey"]
+        USR["UserSurveyResult"]
+        UW["UserWebsite"]
+        MS["MSurvey"]
+        SR["SurveyResult"]
+    end
+
+    subgraph "Views"
+        EV_V["event/*.blade.php"]
+        BL_V["blog/*.blade.php"]
+        UC_V["user_course/*.blade.php"]
+        SV_V["m_survey/*.blade.php"]
+        CM_V["course_module/*.blade.php"]
+        EM_V["emails/event_reminder.blade.php"]
+    end
+
+    subgraph "Routes"
+        WR["routes/web.php"]
+        AR["routes/api.php"]
+    end
+
+    EC --> EV & ER
+    EC --> EV_V & EM_V
+    BC --> MB --> BL_V
+    USVC --> US & USR
+    UWBC --> UW
+    UCC --> UC_V
+    MSVC --> MS & SR --> SV_V
+    CMOC --> CM_V
+    
+    WR --> EC & BC & UCC
+    AR --> USVC & UWBC
+
+    style EC fill:#E67E22,color:#fff
+    style UCC fill:#E74C3C,color:#fff
+    style USVC fill:#7B68EE,color:#fff
+    style UWBC fill:#7B68EE,color:#fff
+```
+
+### Diagram Timeline Commit
+
+```mermaid
+gantt
+    title Timeline Kontribusi Nabila Johan (johankevin2202)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+
+    section Januari 2026
+    Laravel 12 Upgrade        :done, jan1, 2026-01-27, 2d
+
+    section Februari 2026
+    Merge Survey + Exam       :done, feb1, 2026-02-04, 1d
+    Survey UMKM API           :done, feb2, 2026-02-26, 1d
+    Website Builder API       :done, feb3, 2026-02-26, 1d
+    Fix Web Build Error       :done, feb4, 2026-02-26, 1d
+
+    section Maret 2026
+    Fix API Route File        :done, mar1, 2026-03-11, 2d
+    Server Testing            :done, mar2, 2026-03-12, 1d
+    Event CSV Export           :done, mar3, 2026-03-26, 1d
+    Event Bilingual            :done, mar4, 2026-03-27, 1d
+    Blog Bilingual             :done, mar5, 2026-03-30, 1d
+    Event Flow + Calendar      :done, mar6, 2026-03-31, 1d
+
+    section April 2026
+    User Analytics Feature     :done, apr1, 2026-04-12, 2d
+    LMS Fix (PDF/Material)     :done, apr2, 2026-04-13, 1d
+    Analytics Filter           :done, apr3, 2026-04-13, 1d
+```
+
+---
+
+## 📁 Daftar Lengkap File yang Diubah/Dibuat
+
+### File Baru (Created)
+| File | Bulan | Kategori |
+|------|-------|----------|
+| `app/Exports/UserActivityExport.php` | Apr | Analytics |
+| `app/Http/Controllers/UserCourseController.php` | Apr | Analytics |
+| `app/Http/Controllers/Api/UserSurveyController.php` | Feb | API |
+| `app/Http/Controllers/Api/UserWebsiteController.php` | Feb | API |
+| `app/Console/Commands/SendEventReminders.php` | Mar | Event |
+| `app/Mail/EventReminderMail.php` | Mar | Event |
+| `app/Models/UserSurvey.php` | Feb | Model |
+| `app/Models/UserSurveyResult.php` | Feb | Model |
+| `app/Models/UserWebsite.php` | Feb | Model |
+| `resources/views/user_course/index.blade.php` | Apr | View |
+| `resources/views/user_course/detail.blade.php` | Apr | View |
+| `resources/views/emails/event_reminder.blade.php` | Mar | View |
+| `test_query.php` | Apr | Script |
+| `test_schema.php` | Feb | Script |
+| `fix_slugs.php` | Feb | Script |
+
+### File yang Dimodifikasi
+| File | Bulan | Jenis Perubahan |
+|------|-------|-----------------|
+| `app/Http/Controllers/EventController.php` | Mar | CSV, calendar, bilingual |
+| `app/Http/Controllers/BlogController.php` | Mar | Bilingual support |
+| `app/Http/Controllers/CDNController.php` | Mar, Apr | Route fix, PDF embed |
+| `app/Http/Controllers/CourseModuleController.php` | Feb | Exam attempts |
+| `app/Http/Controllers/MSurveyController.php` | Feb | Survey clone |
+| `app/Http/Kernel.php` | Jan | Laravel 12 migration |
+| `app/Console/Kernel.php` | Mar | Scheduler registration |
+| `app/Models/Event.php` | Mar | Bilingual field |
+| `app/Models/EventRequirement.php` | Mar | Relation update |
+| `app/Models/MBlog.php` | Mar | Bilingual field |
+| `app/Models/MSurvey.php` | Feb | Survey relation |
+| `app/Models/SurveyResult.php` | Feb | Result model |
+| `composer.json` | Jan | Laravel 12 deps |
+| `config/modules.php` | Jan | Module config |
+| `routes/web.php` | Mar, Apr | Event & analytics routes |
+| `routes/api.php` | Feb, Mar | API routes |
+| `resources/views/partials/side-navbar.blade.php` | Apr | Menu analytics |
+| Multiple blade views (event, blog, survey, course) | Feb–Apr | UI updates |
+
+---
+
+## 💡 Kesimpulan
+
+Nabila Johan (`johankevin2202@gmail.com`) telah berkontribusi **25 commit** dengan fokus pada:
+
+1. **Infrastructure** — Migrasi ke Laravel 12
+2. **API Development** — Survey UMKM & Website Builder
+3. **Internationalization** — Bilingual support untuk Event & Blog
+4. **Event Management** — CSV export, calendar, email reminder, verification
+5. **Analytics** — Dashboard user analytics dengan export Excel dan progress tracking
+6. **Bug Fixes** — CDN, PDF embed, material access, route fixes
+
+Total perubahan: **~3,750 baris ditambah**, **~434 baris dihapus** pada **53 file unik**.

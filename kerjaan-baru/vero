@@ -1,0 +1,685 @@
+# 📋 Vero AI — Technical Documentation
+
+> **AI Agent Omnichannel Platform** untuk Customer Service, Sales, dan Concierge.  
+> Powered by **Maxy Academy** · Built with Next.js 15 + MySQL + Groq + Gemini
+
+---
+
+## 1. Ringkasan Proyek
+
+**Vero AI** adalah platform SaaS untuk membuat dan mengelola chatbot AI multi-industri (Hotel, Restaurant, Retail, Real Estate). Admin dapat membuat agent AI dengan persona khusus, mengelola knowledge base, dan men-deploy chatbot ke website apapun via embeddable widget.
+
+### Fitur Utama
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| 🤖 **Multi-Agent** | Buat beberapa agent AI dengan persona, industri, dan bahasa berbeda |
+| 💬 **Chat + Voice** | Text chat dan voice call real-time dengan Speech Recognition + TTS |
+| 🗺️ **Interactive Map** | Peta Leaflet terintegrasi dengan routing, pencarian tempat, dan GPS |
+| 📚 **Knowledge Base** | Upload PDF/TXT/URL — AI otomatis belajar dari konten yang diberikan |
+| 🌐 **Web Scraping** | Single page atau full-site crawl (BFS) untuk ingest knowledge |
+| ⚡ **Response Cache** | Cache respons AI 24 jam untuk efisiensi token (Smart Caching) |
+| 📊 **Analytics Dashboard** | Monitor token usage, percakapan, dan performa per agent |
+| 📷 **Image Recognition** | Kirim foto → Gemini Vision menganalisis gambar |
+| 🚨 **Complaint System** | Deteksi keluhan otomatis oleh AI, tracking dan eskalasi |
+| ❓ **Knowledge Gaps** | Deteksi pertanyaan yang tidak terjawab → saran knowledge baru |
+| ⭐ **Rating System** | User bisa rate percakapan setelah 3 menit idle |
+| 🌍 **i18n** | Bilingual (Indonesia + English) dengan JSON locale files |
+| 📱 **Embeddable Widget** | `<script>` tag untuk embed chatbot di website manapun |
+| 🔄 **Cron Refresh** | Auto-refresh data viral/trending setiap 30 hari |
+
+---
+
+## 2. Arsitektur Sistem
+
+```mermaid
+graph TB
+    subgraph "Client Layer"
+        A["🖥️ Admin Panel<br/>(Next.js Pages)"]
+        B["💬 Bot Page<br/>(Public Chatbot)"]
+        C["📱 Widget.js<br/>(Embeddable iframe)"]
+    end
+
+    subgraph "API Layer (Next.js Route Handlers)"
+        D["/api/auth"]
+        E["/api/chat"]
+        F["/api/agents"]
+        G["/api/knowledge"]
+        H["/api/general-knowledge"]
+        I["/api/analytics"]
+        J["/api/complaints"]
+        K["/api/bot/[id]"]
+        L["/api/ratings"]
+        M["/api/scrape-maps"]
+        N["/api/unanswered"]
+        O["/api/cron/refresh-viral"]
+        P["/api/ai/generate"]
+        Q["/api/conversations"]
+        R["/api/general-info"]
+        S["/api/places"]
+        T["/api/analytics/tokens"]
+    end
+
+    subgraph "AI Services (External)"
+        U["🧠 Groq API<br/>LLaMA 3.3 70B"]
+        V["👁️ Gemini Vision<br/>(Image Analysis)"]
+    end
+
+    subgraph "Data Layer"
+        W[("🗄️ MySQL<br/>Database")]
+        X["🌐 Nominatim<br/>Geocoding"]
+        Y["🗺️ OSRM<br/>Routing"]
+        Z["📡 Overpass API<br/>POI Search"]
+    end
+
+    A --> D & F & G & H & I & J & L & R & P
+    B --> E & K & M & S
+    C -->|iframe| B
+
+    E --> U & V
+    P --> U
+    O --> U
+    H -->|Scraper| W
+
+    E & F & G & H & I & J & K & L & N & Q & R --> W
+    B --> X & Y & Z
+
+    style U fill:#ff6b35,color:#fff
+    style V fill:#4285f4,color:#fff
+    style W fill:#336791,color:#fff
+```
+
+---
+
+## 3. Struktur Direktori
+
+```
+vero/
+├── app/                          # Next.js App Router
+│   ├── layout.tsx                # Root layout (fonts, Toaster)
+│   ├── template.tsx              # Auth guard + Sidebar wrapper
+│   ├── globals.css               # Global styles + Tailwind
+│   ├── page.tsx                  # 📊 Dashboard (stats, token usage, conversations)
+│   ├── agents/
+│   │   ├── page.tsx              # 🤖 Agent CRUD list + QR Code
+│   │   └── AgentForm.tsx         # Agent create/edit form + AI Generate
+│   ├── analytics/
+│   │   └── page.tsx              # 📈 Conversation history + details
+│   ├── bot/
+│   │   └── [id]/
+│   │       └── page.tsx          # 💬 PUBLIC chatbot (1080 lines, terbesar)
+│   ├── complaints/
+│   │   └── page.tsx              # 🚨 Complaint management
+│   ├── knowledge/
+│   │   └── page.tsx              # 📚 Knowledge Base CRUD (general)
+│   ├── login/
+│   │   └── page.tsx              # 🔐 Login page
+│   ├── preview/
+│   │   └── page.tsx              # 👁️ Agent preview
+│   ├── settings/
+│   │   └── page.tsx              # ⚙️ Business info, maps, API keys
+│   ├── unanswered/
+│   │   └── page.tsx              # ❓ Knowledge gap tracker
+│   └── api/                      # 18 API Route Handlers
+│       ├── auth/route.ts         # Login/logout (bcryptjs + cookie)
+│       ├── chat/route.ts         # 🧠 Core AI chat engine
+│       ├── agents/route.ts       # Agent CRUD
+│       ├── knowledge/route.ts    # Per-agent knowledge CRUD
+│       ├── general-knowledge/    # Company-wide knowledge CRUD + scraping
+│       ├── general-info/route.ts # Business settings CRUD
+│       ├── bot/[id]/route.ts     # Public agent data endpoint
+│       ├── analytics/route.ts    # Dashboard stats aggregation
+│       ├── analytics/tokens/     # Token usage tracking
+│       ├── analytics/live/       # Live conversation data
+│       ├── complaints/route.ts   # Complaint CRUD
+│       ├── conversations/        # Conversation messages
+│       ├── ratings/route.ts      # User ratings
+│       ├── unanswered/route.ts   # Unanswered queries
+│       ├── places/route.ts       # Nearby POI search (Nominatim)
+│       ├── scrape-maps/route.ts  # Google Maps data extraction
+│       ├── ai/generate/route.ts  # AI agent config generator
+│       └── cron/refresh-viral/   # Monthly viral data refresh
+│
+├── components/
+│   ├── Sidebar.tsx               # Navigation sidebar (industry-themed)
+│   ├── LanguageSwitcher.tsx      # ID/EN toggle
+│   └── ui/
+│       ├── button.tsx            # Radix UI Button
+│       └── card.tsx              # Radix UI Card
+│
+├── hooks/
+│   ├── useTranslation.ts        # i18n hook (nested key access)
+│   └── use-mobile.ts            # Mobile breakpoint detection
+│
+├── lib/
+│   ├── db.ts                    # MySQL pool + auto-init 12 tables + seed
+│   ├── store.ts                 # Zustand global state (persisted)
+│   ├── scraper.ts               # Cheerio web scraper (single + BFS crawl)
+│   ├── file-parser.ts           # PDF/TXT/CSV parser (pdf-parse)
+│   └── utils.ts                 # cn() helper (clsx + tailwind-merge)
+│
+├── locales/
+│   ├── id.json                  # Indonesian translations (~400 keys)
+│   └── en.json                  # English translations (~400 keys)
+│
+├── public/
+│   └── widget.js                # Embeddable chat widget script
+│
+├── data/                        # Static data files
+├── .env.local                   # Environment variables
+├── package.json                 # Dependencies
+├── next.config.ts               # Next.js configuration
+├── metadata.json                # AI Studio metadata
+└── tsconfig.json                # TypeScript config
+```
+
+---
+
+## 4. Database Schema (12 Tabel)
+
+```mermaid
+erDiagram
+    admins ||--o{ agents : "has"
+    admins ||--o| general_info : "has"
+    admins ||--o{ general_knowledge_sources : "has"
+    admins ||--o{ token_logs : "logs"
+    admins ||--o{ unanswered_queries : "tracks"
+    
+    agents ||--o{ knowledge_sources : "has"
+    agents ||--o{ conversations : "has"
+    agents ||--o{ conversation_ratings : "receives"
+    agents ||--o{ response_cache : "caches"
+    agents ||--o{ complaints : "receives"
+    
+    conversations ||--o{ messages : "contains"
+    conversations ||--o{ complaints : "triggers"
+
+    admins {
+        varchar id PK
+        varchar email UK
+        text password_hash
+        varchar name
+        varchar industry
+        varchar organization
+    }
+
+    general_info {
+        varchar id PK
+        varchar admin_id FK
+        varchar business_name
+        text address
+        varchar city
+        varchar phone
+        varchar email
+        varchar website
+        text maps_link
+        text description
+        text extra_data "JSON - lat, lon, dll"
+    }
+
+    agents {
+        varchar id PK
+        varchar admin_id FK
+        varchar name
+        varchar role
+        varchar tone
+        varchar language
+        text instructions
+        text goal
+        varchar industry
+        varchar topic
+        tinyint is_active
+        int token_usage
+    }
+
+    knowledge_sources {
+        varchar id PK
+        varchar agent_id FK
+        varchar type "file|url|text"
+        varchar name
+        longtext content
+        varchar mime_type
+    }
+
+    general_knowledge_sources {
+        varchar id PK
+        varchar admin_id FK
+        varchar type "file|url|text"
+        varchar name
+        longtext content
+        varchar mime_type
+    }
+
+    conversations {
+        varchar id PK
+        varchar agent_id FK
+        varchar session_type "chat|voice"
+        varchar user_name
+        varchar user_phone
+        varchar sentiment
+        varchar status
+        tinyint is_complaint
+        text complaint_summary
+    }
+
+    messages {
+        varchar id PK
+        varchar conversation_id FK
+        varchar role "user|model"
+        longtext content
+        int tokens_used
+    }
+
+    complaints {
+        varchar id PK
+        varchar conversation_id FK
+        varchar agent_id FK
+        varchar admin_id FK
+        varchar user_name
+        varchar user_phone
+        text summary
+        text details
+        varchar status "open|resolved"
+        varchar priority "low|medium|high"
+    }
+
+    response_cache {
+        varchar id PK
+        varchar agent_id FK
+        varchar question_hash "MD5"
+        text question
+        longtext response
+        int hit_count
+    }
+
+    conversation_ratings {
+        varchar id PK
+        varchar conversation_id FK
+        varchar agent_id FK
+        int rating "1-5"
+        text feedback
+    }
+
+    token_logs {
+        varchar id PK
+        varchar admin_id FK
+        varchar agent_id FK
+        varchar source "chat|voice"
+        varchar action
+        int tokens_used
+        tinyint from_cache
+    }
+
+    unanswered_queries {
+        varchar id PK
+        varchar admin_id FK
+        varchar agent_id FK
+        text question
+        varchar status "open|resolved"
+    }
+```
+
+---
+
+## 5. Alur Utama (Core Flows)
+
+### 5.1. Chat Flow (Alur Percakapan)
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Bot as 💬 Bot Page
+    participant API as /api/chat
+    participant Cache as Response Cache
+    participant Groq as 🧠 Groq LLaMA
+    participant Gemini as 👁️ Gemini Vision
+    participant DB as 🗄️ MySQL
+
+    User->>Bot: Kirim pesan / foto
+    Bot->>API: POST { agentId, message, imageBase64? }
+    
+    API->>DB: Get agent config
+    API->>DB: Get/Create conversation
+    API->>DB: Save user message
+    
+    API->>Cache: Check MD5 hash (TTL 24h)
+    
+    alt Cache HIT
+        Cache-->>API: Cached response
+        API->>DB: hit_count++
+    else Cache MISS
+        API->>DB: Get knowledge_sources (ranked by relevance)
+        API->>DB: Get general_knowledge_sources (ranked)
+        API->>DB: Get business info
+        
+        Note over API: Build System Prompt:<br/>Agent persona + Knowledge + Rules
+        
+        alt Has Image
+            API->>Gemini: Send image + prompt
+            Gemini-->>API: Vision response
+        else Text Only
+            API->>Groq: Send chat history + prompt
+            Groq-->>API: Text response
+        end
+        
+        alt Contains "()" marker
+            Note over API: 🔴 Knowledge Gap Detected
+            API->>DB: Insert unanswered_query
+        else Normal response
+            API->>Cache: Save to cache
+        end
+    end
+    
+    alt Response starts with "[COMPLAINT]"
+        Note over API: 🚨 Complaint Detected
+        API->>DB: Update conversation.is_complaint = 1
+    end
+    
+    API->>DB: Save model message + log tokens
+    API-->>Bot: { response, isComplaint, fromCache }
+    
+    alt isComplaint
+        Bot->>User: Show complaint form
+    end
+    
+    alt Message contains map keywords
+        Bot->>User: Show interactive map
+    end
+```
+
+### 5.2. Knowledge Ingestion Flow
+
+```mermaid
+flowchart TD
+    A["Admin menambah Knowledge"] --> B{Tipe Input?}
+    
+    B -->|📝 Paste Text| C["Simpan langsung ke DB"]
+    B -->|📁 Upload File| D["File Parser"]
+    B -->|🔗 URL| E{Crawl Mode?}
+    
+    D -->|PDF| F["pdf-parse → extract text"]
+    D -->|TXT/CSV/MD| G["Buffer.toString(UTF-8)"]
+    F --> C
+    G --> C
+    
+    E -->|📄 Single Page| H["Cheerio scrape 1 halaman"]
+    E -->|🌐 Full Site| I["BFS Crawl max 20 pages"]
+    
+    H --> J["Clean HTML → Markdown"]
+    I --> K["Crawl internal links"]
+    K --> J
+    J --> C
+    
+    C --> L[("general_knowledge_sources")]
+    
+    L --> M["Response Cache di-clear"]
+    M --> N["✅ Knowledge siap dipakai AI"]
+```
+
+### 5.3. Map Interaction Flow
+
+```mermaid
+flowchart TD
+    A["User minta peta / lokasi"] --> B["Bot deteksi keyword map"]
+    B --> C["Render InteractiveMap component"]
+    
+    C --> D["Determine Business Center"]
+    D --> D1{extra_data.lat/lon?}
+    D1 -->|Yes| D2["✅ Pakai GPS dari Settings"]
+    D1 -->|No| D3{maps_link has coords?}
+    D3 -->|Yes| D4["✅ Parse dari URL"]
+    D3 -->|No| D5["Geocode via Nominatim"]
+    
+    D2 & D4 & D5 --> E["Init Leaflet Map"]
+    
+    E --> F["Get User Location (GPS)"]
+    E --> G["Search POI via Nominatim/Overpass"]
+    
+    G --> H["Add markers + popups"]
+    H --> I["User bisa: Search, Route, Zoom, Expand"]
+    
+    I --> J{Route Request?}
+    J -->|Yes| K["OSRM Routing Engine"]
+    K --> L["Show route line + distance"]
+```
+
+---
+
+## 6. Komponen Kunci
+
+### 6.1. Chat Engine (`/api/chat/route.ts`)
+
+Engine utama AI yang menangani semua percakapan. Fitur:
+
+- **Dual AI Backend**: Groq (LLaMA 3.3 70B) untuk teks, Gemini Flash untuk gambar
+- **Smart Caching**: MD5 hash pertanyaan → cache 24 jam → hemat token
+- **Relevance Ranking**: Knowledge sources di-score berdasarkan keyword match → hanya top 8 yang di-inject ke prompt
+- **Token Budget**: Max 1500 chars per knowledge source, max 800 output tokens
+- **Complaint Detection**: AI mendeteksi keluhan otomatis via `[COMPLAINT]` tag
+- **Unanswered Detection**: Marker `()` di akhir respons → pertanyaan tidak terjawab → masuk Knowledge Gaps
+- **Conversation History**: 5 pesan terakhir di-inject ke prompt
+- **Strict Language**: AI dipaksa menjawab dalam bahasa yang di-set
+
+### 6.2. Bot Page (`/app/bot/[id]/page.tsx`) — 1080 lines
+
+Halaman chatbot publik terbesar dalam project. Komponen:
+
+| Sub-komponen | Fungsi |
+|-------------|--------|
+| `RichContent` | Renderer Markdown (bold, italic, links, numbered/bullet lists) |
+| `InteractiveMap` | Leaflet map + Nominatim search + OSRM routing |
+| `PermissionPrompt` | Request GPS & microphone permissions |
+| **Voice System** | `SpeechRecognition` + `SpeechSynthesis` (continuous listening) |
+| **Rating Popup** | Auto-show setelah 3 menit idle |
+| **Complaint Form** | In-chat complaint submission |
+| **Image Upload** | Kirim foto → Gemini Vision analysis |
+| **Dynamic Chips** | Contextual quick-reply berdasarkan topik percakapan |
+
+### 6.3. Web Scraper (`/lib/scraper.ts`)
+
+Dua mode scraping:
+
+```
+scrapeSinglePage(url)  → Cheerio → 1 halaman
+crawlSite(url)         → BFS → max 20 internal pages
+```
+
+- Membersihkan `<nav>`, `<footer>`, `<aside>`, `<script>`, `<style>`
+- Convert heading, lists, links, images ke Markdown
+- Internal links collected untuk deep crawl
+
+### 6.4. Embeddable Widget (`/public/widget.js`)
+
+```html
+<!-- Embed di website manapun -->
+<script 
+  src="https://yourdomain.com/widget.js" 
+  data-agent-id="YOUR_AGENT_ID"
+  data-position="right"
+  data-color="#4F46E5"
+  data-title="Chat with us">
+</script>
+```
+
+Widget membuat floating button 💬 → klik → iframe ke `/bot/{id}` → lazy-loaded.
+
+---
+
+## 7. Tech Stack Detail
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| **Framework** | Next.js (App Router) | 15.4.9 |
+| **Language** | TypeScript | 5.9.3 |
+| **UI** | React | 19.2.1 |
+| **Styling** | Tailwind CSS | 4.1.11 |
+| **Animation** | Motion (Framer Motion) | 12.23.24 |
+| **State** | Zustand (persisted) | 5.0.3 |
+| **Database** | MySQL (mysql2) | 3.18.2 |
+| **AI - Text** | Groq (LLaMA 3.3 70B) | REST API |
+| **AI - Vision** | Gemini Flash | REST API |
+| **Scraping** | Cheerio | 1.2.0 |
+| **Browser Scraping** | Puppeteer | 24.38.0 |
+| **PDF Parsing** | pdf-parse | 1.1.4 |
+| **QR Code** | qrcode.react | 4.2.0 |
+| **Auth** | bcryptjs + Cookie | — |
+| **Maps** | Leaflet + OSRM + Nominatim | CDN |
+| **Toast** | Sonner | 2.0.1 |
+| **Icons** | Lucide React | 0.553.0 |
+| **Fonts** | Inter + Montserrat | Google Fonts |
+| **Validation** | Zod | 3.24.2 |
+
+---
+
+## 8. Konfigurasi Environment
+
+```env
+# AI
+GROQ_API_KEY=gsk_xxxxx        # Untuk LLaMA chat
+GEMINI_API_KEY=AIzaxxxxx      # Untuk Gemini Vision
+
+# Database
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASS=
+DB_NAME=ai_vero
+DB_SSL=false                   # true untuk Aiven/cloud
+
+# App
+APP_URL=http://localhost:3000
+```
+
+---
+
+## 9. Seed Accounts
+
+| Email | Password | Industry | Panel |
+|-------|----------|----------|-------|
+| `admin@vero.ai` | `admin123` | General | Super Admin |
+| `hotel@vero.ai` | `admin123` | Hotel | Hotel Panel |
+| `retail@vero.ai` | `admin123` | Retail | Retail Panel |
+| `restaurant@vero.ai` | `admin123` | Restaurant | Restaurant Panel |
+| `realestate@vero.ai` | `admin123` | Real Estate | Real Estate Panel |
+
+---
+
+## 10. Flow Diagram — Full System Overview
+
+```mermaid
+graph LR
+    subgraph "👤 End User"
+        EU1["Website Visitor"]
+        EU2["Mobile User"]
+    end
+
+    subgraph "🔌 Entry Points"
+        W["Widget.js<br/>(Embedded)"]
+        D["Direct URL<br/>/bot/{id}"]
+    end
+
+    subgraph "💬 Chatbot Interface"
+        BOT["Bot Page"]
+        CHAT["Text Chat"]
+        VOICE["Voice Call"]
+        MAP["Interactive Map"]
+        IMG["Image Upload"]
+        COMP["Complaint Form"]
+        RATE["Rating Popup"]
+    end
+
+    subgraph "🛠️ Admin Panel"
+        DASH["Dashboard"]
+        AGT["Agent Manager"]
+        KB["Knowledge Base"]
+        ANA["Analytics"]
+        CMP["Complaint Mgmt"]
+        GAP["Knowledge Gaps"]
+        SET["Settings"]
+    end
+
+    subgraph "⚙️ Backend"
+        API["18 API Routes"]
+        CACHE["Response Cache"]
+        SCRAPE["Web Scraper"]
+    end
+
+    subgraph "🧠 AI"
+        GROQ["Groq LLaMA 3.3"]
+        GEM["Gemini Vision"]
+    end
+
+    subgraph "🗄️ Storage"
+        DB[("MySQL<br/>12 Tables")]
+    end
+
+    EU1 --> W --> BOT
+    EU2 --> D --> BOT
+    BOT --> CHAT & VOICE & MAP & IMG & COMP & RATE
+
+    CHAT --> API
+    VOICE --> API
+    IMG --> API
+    COMP --> API
+    RATE --> API
+
+    DASH & AGT & KB & ANA & CMP & GAP & SET --> API
+
+    API --> CACHE
+    API --> GROQ & GEM
+    API --> DB
+    KB --> SCRAPE --> DB
+
+    style GROQ fill:#ff6b35,color:#fff
+    style GEM fill:#4285f4,color:#fff
+    style DB fill:#336791,color:#fff
+    style BOT fill:#6366f1,color:#fff
+```
+
+---
+
+## 11. Statistik Project
+
+| Metrik | Nilai |
+|--------|-------|
+| **Total Files** | 46 source files |
+| **Total Size** | ~450 KB source code |
+| **Largest File** | `bot/[id]/page.tsx` (1080 lines, 84 KB) |
+| **API Routes** | 18 endpoints |
+| **Pages** | 10 pages |
+| **DB Tables** | 12 tables (auto-initialized) |
+| **Translation Keys** | ~400 per bahasa |
+| **Dependencies** | 28 packages |
+
+---
+
+## 12. Cara Menjalankan
+
+```bash
+# 1. Clone & install
+git clone <repo>
+cd vero
+npm install
+
+# 2. Setup environment
+cp .env.example .env.local
+# Isi GROQ_API_KEY, GEMINI_API_KEY, dan DB credentials
+
+# 3. Setup MySQL
+# Pastikan MySQL berjalan. Database & tables auto-created saat startup.
+
+# 4. Run development server
+npm run dev
+# → http://localhost:3000
+
+# 5. Login
+# admin@vero.ai / admin123
+
+# 6. Production build
+npm run build
+npm start
+```
+
+---
+
+*Dokumentasi ini di-generate secara otomatis dari analisis source code project Vero AI.*

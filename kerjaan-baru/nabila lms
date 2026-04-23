@@ -1,0 +1,95 @@
+# 🎨 Detail Ekstrim Rombakan UI & Page-by-Page: Nabila Melsyana
+
+Sesuai permintaan, dokumen ini mendedah **setiap halaman (file `.blade.php`)** yang disentuh, dirombak, dan diperbaiki oleh Nabila Melsyana. Pekerjaan Nabila memengaruhi hampir 100% *user-facing pages* (halaman depan) dari platform Maxy.
+
+---
+
+## 🚀 1. Halaman Utama & Sektor (The Premium Core)
+
+### A. Home Page (`resources/views/home.blade.php`)
+Nabila menghapus desain *default* yang kaku dan menggantinya dengan **Premium Homepage Design System**.
+- **Perbaikan UI Khusus Halaman Ini:** 
+  - Penambahan CSS custom `premium-page` di root.
+  - Mengganti latar hero dengan kelas `.corp-hero` yang bersih.
+  - Di belakang teks, ia menempatkan elemen dekorasi `corp-hero-blob-1` dan `corp-hero-blob-2`. Ini adalah lingkaran blur yang dianimasikan menggunakan *keyframes CSS* (`corpBlobA` dan `corpBlobB`) agar bergerak secara dinamis 15-20 detik melintang layar.
+  - Memperbaiki tipografi judul utama menggunakan font `Darker Grotesque` dengan efek gradien berjalan (`textGradientShift 4s linear infinite`).
+  - Menambahkan *Floating Card* (kartu mengambang bertuliskan testimoni) di sebelah gambar utama dengan filter kaca `backdrop-filter: blur(12px)` dan animasi naik-turun (`floatUpDown 6s`).
+- **Perbaikan Konten:** 
+  - Restrukturisasi label pilar perusahaan (K-12, Universitas, Korporat) menggunakan *Pills Tag* melingkar `.corp-audience-tag` yang akan melompat naik (`transform: translateY(-2px)`) dan memunculkan border emas ketika kursor melewatinya.
+
+### B. Halaman Sektor (K12, University, Corporate, Government, Public Class, Certification)
+*Lokasi: `resources/views/pages/sektor/...`*
+Nabila **membangun dari nol** 6 halaman *landing page* spesifik B2B ini karena platform lama tidak memilikinya.
+- **Detail Komponen yang Dibangun:** 
+  - Setiap halaman memiliki variabel tema sendiri (contoh: `--k12-gold`, `--k12-blue`).
+  - Layout hero menggunakan kombinasi *badge* oval (contoh: `<div class="k12-hero-badge"><i class="fas fa-school"></i> K-12 Sector</div>`).
+  - Nabila mengkodekan struktur *grid* responsif untuk menampung lebih dari 200 aset presentasi (PPT JPG) spesifik untuk masing-masing instansi.
+  - Menyelipkan tombol *Call to Action* spesifik per sektor yang menghubungkan langsung ke WhatsApp tim *Sales* yang berbeda-beda.
+
+---
+
+## 📰 2. Halaman Blog & Publikasi
+
+### A. Blog Index (`resources/views/pages/blog/index.blade.php`)
+- **Perbaikan UI Khusus Halaman Ini:** 
+  - Membuat *Corporate Theme* baru dengan variabel (`--bl-blue`, `--bl-gold`).
+  - Menghapus komponen *carousel/slider* raksasa yang memperlambat *loading* halaman.
+  - Mendesain ulang form pencarian menjadi `.blog-hero-search`. Nabila menghilangkan garis tepi (border) form bawaan Bootstrap, menggantinya dengan bungkus (wrapper) berbayang halus: `box-shadow: 0 8px 30px rgba(0,0,0,0.06)`. Jika pengguna mengetik, bayangan akan menebal (efek *glow*).
+
+### B. Blog Detail (`resources/views/pages/blog/detail.blade.php`)
+- **Perbaikan Khusus Halaman Ini:** 
+  - Menata ulang *CSS* untuk memparsing *Markdown* artikel (memberi jarak spasi `line-height` yang lebih lapang antar paragraf agar mata pembaca tidak lelah).
+  - Merapikan *Author Tag* (Nama penulis & Tanggal) di bawah judul artikel agar sejajar secara vertikal.
+
+---
+
+## 🎫 3. Halaman Event (Acara) & LMS
+
+### A. Event Public Page (`resources/views/pages/event/index.blade.php`)
+- **Perbaikan Bug UI Khusus Halaman Ini (Double Navbar):** Halaman Event memiliki 2 navigasi (Navbar utama + Tab Kategori). Nabila merevisi CSS kelas `.event-page-wrapper` dengan menyuntikkan `padding-top: 140px;` agar konten di bawahnya tidak terpotong (overlap).
+- **Pembuatan Kartu Premium (`.premium-card`):** 
+  - Nabila menyingkirkan desain kotak polos. Saat gambar event di-hover, kartunya bereaksi dengan transisi pegas: `transition: all 0.4s cubic-bezier(...)`, seolah melompat 8 piksel ke atas. Gambar di dalamnya membesar pelan (`transform: scale(1.05)` dengan `0.7s ease`).
+  - Menambahkan lencana tanggal yang tertanam di gambar (`.glass-date-badge`) menggunakan filter embun `backdrop-filter: blur(8px)`.
+
+### B. LMS Business Consultant (`resources/views/lms/business-consultant.blade.php`)
+- **Pembuatan Komponen Ekstrem Halaman Ini:**
+  - Layout dashboard ini **baru sama sekali**. Nabila membuat header (`bc-hero`) dengan gradasi miring mencolok: `linear-gradient(135deg, #FFB800 0%, #FF8C00 50%, #F7941D 100%)`.
+  - Mengarahkan tombol CTA langsung ke agen Google Gemini AI via tautan web yang sudah di- *prompt* khusus: `<a href="https://gemini.google.com/share/17039889a212" target="_blank">`.
+
+---
+
+## 🤝 4. Halaman Tentang Perusahaan (Corporate Pages)
+
+### A. Partners Page (`resources/views/partners.blade.php`)
+- **Perbaikan UI Khusus Halaman Ini:** 
+  - Nabila mengganti halaman polos yang isinya hanya daftar logo mitra. Ia membuat `.partners-hero` yang sangat megah.
+  - Memposisikan form pencarian (`.partners-search-wrapper`) agar "mengambang" persis di tengah layar, dan membungkusnya dengan *drop-shadow* tebal.
+
+### B. About Us (`resources/views/about.blade.php`)
+- **Rombakan Kode Ekstrim Khusus Halaman Ini (Commit `18de9a73`):** 
+  - Nabila membongkar ulang hampir 1.400 baris kode HTML statis.
+  - Ia mengganti CSS Carousel bawaan yang berantakan dengan variabel baru yang bercahaya: `--maxy-blue-glow: rgba(0, 102, 255, 0.4);`.
+  - Menerjemahkan setiap *string* kalimat Visi, Misi, dan Budaya perusahaan menggunakan pustaka i18n (`{{ __('pages.vision_desc') }}`).
+
+---
+
+## 🎓 5. Bootcamp, Karir, & Landing Page Otentikasi
+
+### A. Career & Bootcamp (`career.blade.php`, `mini.blade.php`, `upskilling/...`)
+- **Perbaikan UI Khusus Halaman Ini:** 
+  - Pada halaman karir dan bootcamp, susunan *grid* untuk kartu program sering patah di resolusi HP (Mobile Breakpoint). Nabila menyusun ulang tata letak grid dan menyuntikkan kelas `.career-hero`.
+  - Mengonversi semua materi iklan promosi (Marketing Copy) dari *hardcode* teks ke bahasa *Dictionary* Laravel agar otomatis berganti saat pengguna memindahkan bahasa ke "English".
+
+### B. Otentikasi (`user/login.blade.php` & `register.blade.php`)
+- **Rombakan Total Desain Form (Commit `30b5beb9`):** 
+  - Form otentikasi lama dibuang ke tempat sampah. Nabila membuat struktur pembungkus `.auth-container` dengan *Flexbox*.
+  - Di dalam kotak form (`.form-box`), saat halaman dibuka akan ada animasi kemunculan perlahan (`animation: fadeIn 0.8s ease-out forwards`).
+  - Kolom input (`.form-control`) dimodifikasi. Saat pengguna mengetik di dalamnya, kotaknya tidak langsung menjadi tebal, melainkan mengeluarkan cincin cahaya biru yang lembut: `box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);`.
+
+---
+
+## ⚙️ 6. Elemen Universal (Navbar & Language Core)
+
+### A. Navbar (`partials/navbar.blade.php`)
+- Nabila merombak elemen pemilih bahasa. Ia membuang script JS usang dan menghubungkan menu *dropdown* secara langsung ke parameter tautan `?lang=en`.
+- Perubahan ini berkoordinasi langsung dengan logika di sistem server yang ia susun pada `app/Http/Middleware/SetLocale.php`. Inilah fitur yang mengatur "otak" pergantian bahasa di platform, di mana bahasa Inggris atau Indonesia akan mengikat secara permanen pada sesi (Session/Cookies) si pemakai, tak peduli ia melompat ke halaman manapun.

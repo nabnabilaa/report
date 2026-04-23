@@ -1,0 +1,638 @@
+# 📘 AITF — AI Talent Fair Platform
+### Maxy Academy Certificate Generator & CMS Website
+
+> **Repository:** `gitlab.com/maxy-academy/certificate-generator`
+> **Framework:** Laravel 8.x · PHP 7.3+/8.0+
+> **Build Tool:** Laravel Mix 6 (Webpack)
+
+---
+
+## 1. Deskripsi Project
+
+**AITF (AI Talent Fair)** adalah platform web full-stack milik **Maxy Academy** yang berfungsi sebagai:
+
+1. **Website Company Profile** — Landing page publik dengan konten dinamis (hero, batch program, mentor, mitra, testimoni, news, FAQ, showcase karya, dsb.)
+2. **Content Management System (CMS)** — Panel admin untuk mengelola seluruh konten website tanpa coding
+3. **Certificate Generator** — Sistem pembuatan & distribusi sertifikat digital otomatis (PDF/Image) untuk peserta event
+4. **Bilingual System** — Dukungan penuh 2 bahasa (Indonesia 🇮🇩 & English 🇬🇧)
+
+---
+
+## 2. Technology Stack
+
+| Layer | Teknologi |
+|---|---|
+| **Backend** | Laravel 8.75 (PHP 7.3+ / 8.0+) |
+| **Frontend** | Blade Templates, Laravel Mix 6, PostCSS |
+| **Database** | MySQL (via Eloquent ORM) |
+| **PDF Generation** | DomPDF 2.x, Snappy (wkhtmltopdf) |
+| **Image Processing** | Intervention Image 2.7 |
+| **Excel Import** | Maatwebsite Excel 3.1 |
+| **Browser Screenshot** | Spatie Browsershot 3.58 |
+| **HTTP Client** | Guzzle 7.x |
+| **Auth** | Laravel Sanctum 2.11 (Custom Auth) |
+| **CORS** | fruitcake/laravel-cors 2.x |
+| **JS Libraries** | Axios, Lodash |
+
+---
+
+## 3. Arsitektur Sistem
+
+### 3.1 High-Level Architecture
+
+```mermaid
+graph TB
+    subgraph "🌐 Public Website"
+        A["Landing Page /"]
+        B["News /news"]
+        C["Showcase /karya"]
+        D["FAQ /faq"]
+        E["Tentang /tentang"]
+        F["Batch Program /program-batch"]
+        G["Testimoni /testimoni"]
+        H["Verify Certificate /verify"]
+        I["Use Cases /use-cases/:slug"]
+        J["Kontak /kontak"]
+        K["Mitra /mitra"]
+        L["Syarat /syarat-pendaftaran"]
+        M["Timeline /timeline"]
+        N["Manfaat /manfaat"]
+        O["Output Program /output-program"]
+    end
+
+    subgraph "🔐 Admin CMS /admin"
+        P["Dashboard"]
+        Q["Event Management"]
+        R["Certificate Generator"]
+        S["News CMS"]
+        T["FAQ CMS"]
+        U["Showcase CMS"]
+        V["Batch Management"]
+        W["Mentor Management"]
+        X["Mitra Management"]
+        Y["Testimony CMS"]
+        Z["Content Sections"]
+        AA["Navbar / Footer / Hero"]
+        AB["User Management"]
+    end
+
+    subgraph "🗄️ Data Layer"
+        DB[(MySQL Database)]
+        JSON["JSON Config Files"]
+        FS["File Storage /uploads"]
+    end
+
+    A & B & C & D & E & F & G & H & I & J & K & L & M & N & O --> DB
+    A & E --> JSON
+    P & Q & R & S & T & U & V & W & X & Y & Z & AA & AB --> DB
+    Z & AA --> JSON
+    R --> FS
+```
+
+### 3.2 Alur Request (MVC Pattern)
+
+```mermaid
+sequenceDiagram
+    participant U as User/Admin
+    participant R as Routes (web.php)
+    participant MW as Middleware
+    participant C as Controller
+    participant M as Model (Eloquent)
+    participant DB as MySQL
+    participant V as View (Blade)
+
+    U->>R: HTTP Request
+    R->>MW: Route Matching
+    MW->>MW: Auth Check / Security Headers / CSRF / Locale
+    MW->>C: Pass to Controller
+    C->>M: Query Data
+    M->>DB: SQL Query
+    DB-->>M: Result Set
+    M-->>C: Eloquent Collection
+    C->>V: Pass Data to View
+    V-->>U: HTML Response
+```
+
+### 3.3 Certificate Generation Flow
+
+```mermaid
+flowchart LR
+    A["Admin Upload\nExcel Participants"] --> B["Import via\nMaatwebsite Excel"]
+    B --> C["Save to DB\n(participants table)"]
+    C --> D["Select Template\n(background + layout)"]
+    D --> E["Bulk Generate\nCertificates"]
+    E --> F{"Method?"}
+    F -->|DomPDF| G["Generate PDF"]
+    F -->|Browsershot| H["Generate Image"]
+    F -->|Snappy| I["wkhtmltopdf"]
+    G & H & I --> J["Save to /uploads"]
+    J --> K["Email Blast\nvia SMTP"]
+    J --> L["Download ZIP"]
+    J --> M["Public Verify\n/verify"]
+```
+
+---
+
+## 4. Struktur Directory
+
+```
+aitf/
+├── app/
+│   ├── Console/              # Artisan commands
+│   ├── Exceptions/           # Exception handlers
+│   ├── Helpers/              # AssetHelper, helpers.php
+│   ├── Http/
+│   │   ├── Controllers/      # 49 controllers + Admin/ subfolder
+│   │   ├── Middleware/        # 15 custom middleware (security, auth, locale, etc.)
+│   │   └── Kernel.php
+│   ├── Imports/              # ParticipantsImport (Excel)
+│   ├── Mail/                 # ParticipantCertificateEmail
+│   ├── Models/               # 41 Eloquent models
+│   ├── Providers/
+│   ├── Services/             # SecurityLogger
+│   └── Support/
+├── config/
+│   ├── security.php          # Custom security config
+│   ├── models.php            # Model config (Reliese)
+│   ├── snappy.php            # wkhtmltopdf config
+│   └── ... (standard Laravel configs)
+├── database/
+│   ├── migrations/           # 59 migration files
+│   ├── seeders/
+│   ├── factories/
+│   └── *.php                 # 13 bilingual migration scripts
+├── public/
+│   ├── assets/               # CSS, JS, Images
+│   ├── templates/            # Certificate templates
+│   ├── uploads/              # Generated certificates & uploads
+│   └── db/                   # Database backups
+├── resources/
+│   ├── views/
+│   │   ├── layouts/          # Master layouts
+│   │   ├── pages/            # Admin pages (dashboard, events, etc.)
+│   │   ├── cms/              # 33 CMS module views
+│   │   ├── components/       # Reusable Blade components
+│   │   ├── partials/         # Shared partials
+│   │   ├── auth/             # Login page
+│   │   ├── emails/           # Email templates
+│   │   ├── news/             # Public news views
+│   │   ├── showcase/         # Public showcase views
+│   │   ├── usecases/         # Public use case views
+│   │   └── welcome.blade.php # Landing page
+│   ├── lang/
+│   │   ├── en.json           # English translations
+│   │   ├── id.json           # Indonesian translations
+│   │   └── en/               # Laravel default lang
+│   ├── css/
+│   └── js/
+├── routes/
+│   ├── web.php               # 573 lines — all web routes
+│   ├── api.php               # API routes
+│   └── ...
+├── wkhtmltopdf/              # Binary for PDF generation
+├── composer.json
+├── package.json
+└── webpack.mix.js
+```
+
+---
+
+## 5. Module Breakdown
+
+### 5.1 🌐 Public Website Modules
+
+| Module | Route | Controller | Deskripsi |
+|---|---|---|---|
+| **Landing Page** | `/` | `LandingPageController` | Homepage dinamis dengan hero quotes, batch, mentor, mitra, testimoni |
+| **News** | `/news`, `/news/{slug}` | `NewsController` | Artikel berita dengan tags & categories |
+| **Showcase** | `/karya`, `/showcase/{slug}` | `ShowcaseController` | Galeri karya peserta |
+| **FAQ** | `/faq`, `/faq/{category}` | `FaqController` | Pertanyaan umum per kategori |
+| **Tentang** | `/tentang` | `PublicPagesController` | Halaman tentang (visi, misi, benefit) |
+| **Batch Program** | `/program-batch`, `/program-batch/{slug}` | `PublicPagesController` | Daftar & detail program batch |
+| **Testimoni** | `/testimoni` | `TestimonyController` | Halaman testimoni publik |
+| **Verify Certificate** | `/verify` | `CertificateController` | Verifikasi keaslian sertifikat |
+| **Use Cases** | `/use-cases/{slug}` | `UseCasePublicController` | Detail use case program |
+| **Manfaat** | `/manfaat` | `PublicPagesController` | Halaman manfaat program |
+| **Output Program** | `/output-program` | `PublicPagesController` | Output yang dihasilkan program |
+| **Timeline** | `/timeline` | `PublicPagesController` | Timeline kegiatan |
+| **Syarat** | `/syarat-pendaftaran` | `PublicPagesController` | Syarat pendaftaran |
+| **Mitra** | `/mitra` | `PublicPagesController` | Halaman mitra kerjasama |
+| **Kontak** | `/kontak` | `PublicPagesController` | Informasi kontak |
+
+### 5.2 🔐 Admin CMS Modules (33 modul)
+
+| Module | Prefix | Controller(s) | Fungsi |
+|---|---|---|---|
+| **Dashboard** | `/admin` | `DashboardController` | Overview statistik |
+| **Events** | `/admin/event` | `EventController` | CRUD event + email blast |
+| **Participants** | nested under event | `ParticipantController` | Import Excel, CRUD peserta |
+| **Certificates** | `/admin/template` | `CertificateController` | Template, generate, download |
+| **News** | `/admin/news` | `NewsController` | CRUD artikel |
+| **FAQ** | `/admin/faqs` | `FaqController` | CRUD FAQ + settings |
+| **Showcase** | `/admin/showcase` | `ShowcaseController` | CRUD karya |
+| **Batches** | `/admin/batches` | `BatchController` | Program batch + nested resources |
+| **Use Cases** | nested under batch | `UseCaseController` | CRUD use cases per batch |
+| **Mentors** | `/admin/mentor` | `MentorCMSController` | CRUD mentor (standalone & batch) |
+| **Mitra** | `/admin/mitra` | `MitraCMSController` | CRUD mitra kerjasama |
+| **Timelines** | nested under batch | `TimelineController` | CRUD timeline per batch |
+| **Testimonies** | `/admin/testimonies` | `TestimonyController` | CRUD testimoni |
+| **Categories** | `/admin/categories` | `CategoryController` | Kategori news |
+| **Mentor Categories** | `/admin/mentor-category` | `MentorCategoryController` | Kategori mentor |
+| **Category Showcase** | `/admin/categories-showcase` | `CategoryShowcaseController` | Kategori showcase |
+| **Requirements** | `/admin/requirements` | `RequirementGroupController` | Syarat pendaftaran (group + items) |
+| **Background** | `/admin/background` | `BackgroundController` | Background images sertifikat |
+| **Navbar** | `/admin/navbar` | `NavbarController` | Edit navigasi (JSON config) |
+| **Hero** | `/admin/hero` | `HeroController` | Hero section + rotating quotes |
+| **Promotion** | `/admin/promotion` | `PromotionController` | Footer promotion banner |
+| **Footer Links** | `/admin/footer-links` | `FooterLinkController` | Manage footer links |
+| **Contact Info** | `/admin/contact-info` | `ContactInfoController` | Edit info kontak |
+| **Sections** | `/admin/sections` | `SectionController` | Generic page sections |
+| **Tentang Page** | `/admin/tentang-page` | `TentangPageController` | Edit halaman tentang |
+| **Selection Stages** | `/admin/selection-stages` | `SelectionStageController` | Tahapan seleksi |
+| **Struktur** | `/admin/struktur` | `StrukturController` | Struktur organisasi (JSON) |
+| **Manfaat** | `/admin/manfaat` | `ManfaatCategoryController` | Kategori & item manfaat |
+| **Kerangka** | `/admin/kerangka` | `KerangkaController` | Kerangka program (JSON) |
+| **Tujuan** | `/admin/tujuan` | `TujuanController` | Tujuan program (JSON) |
+| **Talent Journey** | `/admin/talent` | `TalentJourneyController` | AI Talent Journey (JSON) |
+| **Output** | `/admin/output` | `OutputController` | Output program (JSON) |
+| **Activity** | `/admin/activity` | `ActivityCategoryController` | Aktivitas (category + items) |
+| **Timeline Cards** | `/admin/timeline-cards` | `TimelineCardController` | Timeline visual cards |
+| **Batch Contents** | nested under batch | `BatchContentController` | Custom content per batch |
+| **User Management** | `/admin/user` | `AuthController` | CRUD admin users |
+
+---
+
+## 6. Database Schema (41 Models)
+
+### 6.1 Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    USERS {
+        int id PK
+        string name
+        string email
+        string password
+    }
+
+    BATCHES {
+        int id PK
+        string title
+        string slug
+        text description
+        string short_description
+        int display_order
+        boolean is_upcoming
+    }
+
+    USE_CASES {
+        int id PK
+        int batch_id FK
+        string title
+        string slug
+        text description
+        string image
+    }
+
+    MENTORS {
+        int id PK
+        int batch_id FK
+        int category_id FK
+        string name
+        string position
+        string photo
+        int display_order
+    }
+
+    MITRAS {
+        int id PK
+        int batch_id FK
+        string name
+        string logo
+    }
+
+    TIMELINES {
+        int id PK
+        int batch_id FK
+        string title
+        date start_date
+        date end_date
+    }
+
+    EVENTS {
+        int id PK
+        string name
+        date event_date
+    }
+
+    PARTICIPANTS {
+        int id PK
+        int event_id FK
+        string name
+        string email
+    }
+
+    CERTIFICATES {
+        int id PK
+        int participant_id FK
+        int template_id FK
+        string file_path
+    }
+
+    CERTIFICATE_TEMPLATES {
+        int id PK
+        string name
+        int background_id FK
+    }
+
+    NEWS {
+        int id PK
+        string title
+        string slug
+        text content
+        string category
+        int views
+    }
+
+    SHOWCASES {
+        int id PK
+        string title
+        string slug
+        int category_id FK
+    }
+
+    FAQS {
+        int id PK
+        string question
+        text answer
+        string category
+        int order
+    }
+
+    TESTIMONIES {
+        int id PK
+        string name
+        string role
+        text content
+        string photo
+    }
+
+    BATCHES ||--o{ USE_CASES : has
+    BATCHES ||--o{ MENTORS : has
+    BATCHES ||--o{ MITRAS : has
+    BATCHES ||--o{ TIMELINES : has
+    EVENTS ||--o{ PARTICIPANTS : has
+    PARTICIPANTS ||--o{ CERTIFICATES : has
+    CERTIFICATE_TEMPLATES ||--o{ CERTIFICATES : uses
+```
+
+### 6.2 Model List (41 total)
+
+| # | Model | Tabel | Relasi Utama |
+|---|---|---|---|
+| 1 | `User` | users | — |
+| 2 | `Batch` | batches | → UseCases, Mentors, Mitras, Timelines, BatchContents |
+| 3 | `BatchContent` | batch_contents | ← Batch |
+| 4 | `UseCase` | use_cases | ← Batch |
+| 5 | `Mentor` | mentors | ← Batch, ← MentorCategory |
+| 6 | `MentorCategory` | mentor_categories | → Mentors |
+| 7 | `Mitra` | mitras | ← Batch |
+| 8 | `Timeline` | timelines | ← Batch |
+| 9 | `TimelineCard` | timeline_cards | — |
+| 10 | `Event` | events | → Participants |
+| 11 | `Participants` | participants | ← Event, → Certificates |
+| 12 | `Certificate` | certificates | ← Participant, ← Template |
+| 13 | `CertificateTemplate` | certificate_templates | → Certificates |
+| 14 | `CertificateTemplateData` | certificate_template_data | — |
+| 15 | `BackgroundImage` | background_images | — |
+| 16 | `News` | news | → Tags (pivot) |
+| 17 | `Tag` | tags | → News (pivot) |
+| 18 | `Category` | categories | → News |
+| 19 | `Showcase` | showcases | ← CategoryShowcase |
+| 20 | `CategoryShowcase` | category_showcases | → Showcases |
+| 21 | `Faq` | faqs | ← FaqCategory |
+| 22 | `FaqCategory` | faq_categories | — |
+| 23 | `Testimonies` | testimonies | — |
+| 24 | `Testimonial` | testimonials | — |
+| 25 | `TestimonialSetting` | testimonial_settings | — |
+| 26 | `HeroQuote` | hero_quotes | — |
+| 27 | `HomepageSection` | homepage_sections | — |
+| 28 | `FooterLink` | footer_links | — |
+| 29 | `FooterSetting` | footer_settings | — |
+| 30 | `ContactInfo` | contact_info | — |
+| 31 | `TentangPage` | tentang_pages | → FocusItems, VisionMissions, Benefits |
+| 32 | `TentangFocusItem` | tentang_focus_items | ← TentangPage |
+| 33 | `TentangVisionMission` | tentang_vision_missions | ← TentangPage |
+| 34 | `TentangBenefit` | tentang_benefits | ← TentangPage |
+| 35 | `ManfaatCategory` | manfaat_categories | → ManfaatItems |
+| 36 | `ManfaatItem` | manfaat_items | ← ManfaatCategory |
+| 37 | `ActivityCategory` | activity_categories | → ActivityItems |
+| 38 | `ActivityItem` | activity_items | ← ActivityCategory |
+| 39 | `RegistrationRequirementGroup` | registration_requirement_groups | → Items |
+| 40 | `RegistrationRequirementItem` | registration_requirement_items | ← Group |
+| 41 | `SecurityLog` | security_logs | — |
+
+---
+
+## 7. Fitur Unggulan
+
+### 7.1 🌍 Sistem Bilingual (ID/EN)
+
+```mermaid
+flowchart LR
+    A["User Request"] --> B{"Locale?"}
+    B -->|id| C["id.json\n(23.8 KB)"]
+    B -->|en| D["en.json\n(23.5 KB)"]
+    C --> E["Blade Template\n__('key')"]
+    D --> E
+    E --> F["Bilingual Columns\ntitle / title_en\ncontent / content_en"]
+    F --> G["Rendered Page"]
+```
+
+- **Translation Files:** `id.json` & `en.json` (23K+ per file)
+- **Database Columns:** Setiap tabel konten memiliki kolom `_en` (misal: `title_en`, `content_en`)
+- **13+ migration scripts** khusus untuk menambahkan kolom bilingual
+- **Middleware `SetLocale`** untuk mendeteksi & set bahasa user
+
+### 7.2 🔒 Security Layer
+
+| Middleware | File | Fungsi |
+|---|---|---|
+| `EnsureUserIsAuthenticated` | Custom auth guard | Cek session admin |
+| `EnsureUserIsGuest` | Guest-only pages | Redirect if logged in |
+| `ThrottleLogin` | Rate limiting | Brute-force protection (4.1 KB logic) |
+| `SecurityHeaders` | HTTP headers | CSP, X-Frame, HSTS, etc. |
+| `XmlInjectionProtection` | XML/XXE guard | Block XML injection attacks |
+| `BlockCloudMetadataAccess` | Cloud meta guard | Block SSRF to cloud metadata |
+
+**Security Features:**
+- 🚫 **Fake login page** — `/login` returns 404, real login at `/dashboard-AITF`
+- 🔐 **Security logging** — `SecurityLog` model + `SecurityLogger` service
+- ⏱️ **Login throttling** — Custom rate limiter with progressive delays
+- 🛡️ **Security headers** — CSP, HSTS, X-Frame-Options, etc.
+
+### 7.3 📜 Certificate Generator
+
+- **Multi-method generation:** DomPDF, Snappy (wkhtmltopdf), Browsershot
+- **Bulk processing:** Generate certificates for entire events
+- **Excel import:** Upload participant lists via `.xlsx`
+- **Email blast:** Send certificates directly to participants
+- **ZIP download:** Batch download semua sertifikat
+- **Public verification:** Halaman `/verify` untuk validasi keaslian
+- **Template system:** Dynamic template with background images
+
+### 7.4 📦 Hybrid Data Storage
+
+```mermaid
+pie title "Data Storage Strategy"
+    "MySQL Database" : 70
+    "JSON Config Files" : 30
+```
+
+| Storage | Digunakan Untuk |
+|---|---|
+| **MySQL** | News, FAQ, Batch, Mentors, Participants, Certificates, Testimonies, dll. |
+| **JSON Config** | Navbar, Footer Links, Hero, Struktur, Kerangka, Tujuan, Output, Talent Journey, Sections, Selection Stages, Promotion |
+
+---
+
+## 8. Alur Fitur Utama
+
+### 8.1 Admin Content Management Flow
+
+```mermaid
+flowchart TD
+    A["Admin Login\n/dashboard-AITF"] --> B["Dashboard\nStatistik Overview"]
+    B --> C{"Pilih Module"}
+
+    C --> D["Batch Management"]
+    D --> D1["CRUD Batch"]
+    D --> D2["Nested: Use Cases"]
+    D --> D3["Nested: Mentors"]
+    D --> D4["Nested: Mitras"]
+    D --> D5["Nested: Timelines"]
+    D --> D6["Nested: Contents"]
+
+    C --> E["Event & Certificate"]
+    E --> E1["Create Event"]
+    E --> E2["Import Participants (Excel)"]
+    E --> E3["Select Template"]
+    E --> E4["Bulk Generate Certificates"]
+    E --> E5["Email Blast / ZIP Download"]
+
+    C --> F["Content Management"]
+    F --> F1["News CRUD"]
+    F --> F2["FAQ CRUD"]
+    F --> F3["Showcase CRUD"]
+    F --> F4["Testimony CRUD"]
+
+    C --> G["Site Configuration"]
+    G --> G1["Navbar Editor (JSON)"]
+    G --> G2["Hero Section + Quotes"]
+    G --> G3["Footer Links"]
+    G --> G4["Contact Info"]
+    G --> G5["Tentang Page"]
+```
+
+### 8.2 Public User Journey
+
+```mermaid
+flowchart LR
+    A["Visitor"] --> B["Landing Page"]
+    B --> C["Explore Program"]
+    C --> D["Batch Details"]
+    D --> E["Use Cases & Mentors"]
+    B --> F["Read News"]
+    B --> G["View Showcase"]
+    B --> H["Check FAQ"]
+    B --> I["Verify Certificate"]
+    I --> J{"Valid?"}
+    J -->|Yes| K["✅ Show Certificate"]
+    J -->|No| L["❌ Not Found"]
+```
+
+---
+
+## 9. Environment Setup
+
+### Prerequisites
+- PHP 7.3+ atau 8.0+
+- Composer
+- Node.js & NPM
+- MySQL
+- wkhtmltopdf (untuk Snappy PDF)
+
+### Installation
+
+```bash
+# 1. Clone repository
+git clone https://gitlab.com/maxy-academy/certificate-generator.git aitf
+cd aitf
+
+# 2. Install PHP dependencies
+composer install
+
+# 3. Install Node dependencies
+npm install
+
+# 4. Copy environment file
+cp .env.example .env
+
+# 5. Generate app key
+php artisan key:generate
+
+# 6. Configure database in .env
+# DB_DATABASE=aitf
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+# 7. Run migrations
+php artisan migrate
+
+# 8. Build frontend assets
+npm run dev
+
+# 9. Start server
+php artisan serve
+```
+
+### Key Environment Variables
+```env
+APP_NAME=AITF
+APP_URL=http://localhost
+REGISTRATION_URL=           # External registration link
+DB_DATABASE=aitf
+MAIL_MAILER=smtp            # For certificate email blast
+```
+
+---
+
+## 10. Statistik Project
+
+| Metric | Value |
+|---|---|
+| **Controllers** | 49 + Admin subfolder |
+| **Models** | 41 Eloquent models |
+| **Migrations** | 59 migration files |
+| **CMS Modules** | 33 admin modules |
+| **Public Pages** | 15 routes |
+| **Middleware** | 15 custom middleware |
+| **Routes File** | 573 lines (web.php) |
+| **Translation** | 2 JSON files (23K+ each) |
+| **Bilingual Scripts** | 13 migration scripts |
+| **Views Directories** | 44 directories |
+
+---
+
+## 11. Kesimpulan
+
+AITF adalah platform **monolitik** berbasis Laravel yang menggabungkan:
+
+1. **Company Profile** — Website publik dengan 15+ halaman dinamis
+2. **CMS Komprehensif** — 33+ modul admin untuk kelola seluruh konten
+3. **Certificate Engine** — Sistem generate, verify, & distribute sertifikat
+4. **Bilingual Support** — Dual-language di level database & UI
+5. **Security Hardened** — Multiple security layers (fake login, throttling, headers, XML protection)
+6. **Hybrid Storage** — Database MySQL + JSON config files untuk fleksibilitas
+
+Platform ini dirancang untuk mendukung operasional **Maxy Academy** dalam mengelola program AI Talent Fair, mulai dari publikasi program hingga distribusi sertifikat peserta.
