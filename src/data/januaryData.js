@@ -1,3 +1,15 @@
+// --- IMAGE IMPORTS ---
+import hr1 from '../image/HR Online Assessment/Screenshot 2026-02-10 114325.png';
+import hr2 from '../image/HR Online Assessment/Screenshot 2026-02-10 114342.png';
+import hr3 from '../image/HR Online Assessment/Screenshot 2026-02-10 114401.png';
+import hr4 from '../image/HR Online Assessment/Screenshot 2026-02-10 114420.png';
+import hr5 from '../image/HR Online Assessment/Screenshot 2026-02-10 114444.png';
+import hr6 from '../image/HR Online Assessment/Screenshot 2026-02-10 114501.png';
+import hr7 from '../image/HR Online Assessment/Screenshot 2026-02-10 114559.png';
+import hr8 from '../image/HR Online Assessment/screencapture-maxy-assessment-vercel-app-dashboard-2026-02-10-11_43_01.png';
+import hr9 from '../image/HR Online Assessment/screencapture-maxy-assessment-vercel-app-login-2026-02-10-11_42_24.png';
+import hr10 from '../image/HR Online Assessment/screencapture-maxy-assessment-vercel-app-register-2026-02-10-11_42_33.png';
+
 // --- MASTER TIMELINE DATA ---
 export const masterTimelineData = [
   { date: "5 Jan", title: "Project Kickoff", category: "Development", desc: "Start LMS Bina Karya & AITF Revamp" },
@@ -122,7 +134,8 @@ export const januaryData = [
     links: [
       { label: "Preview", url: "#", icon: "Globe", color: "bg-blue-100 text-blue-600" }
     ]
-  }
+  },
+
 ];
 
 export const categories = ["All", "Training", "Development", "AI & Data"];
