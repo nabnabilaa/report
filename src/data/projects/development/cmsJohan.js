@@ -22,7 +22,7 @@ export const cmsJohan = {
   diagrams: [
     {
       title: "Arsitektur Perubahan Fitur Utama",
-      description: "Peta evolusi fitur backend dari bulan Januari hingga April 2026 yang dikembangkan oleh Johan.",
+      description: "Peta evolusi fitur backend yang dikembangkan oleh Johan.",
       code: `graph TB
     subgraph "🔧 Januari 2026 - Infrastructure"
         L12["Laravel 12 Upgrade"]
